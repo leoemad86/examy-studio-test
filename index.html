@@ -630,7 +630,9 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .qpv-in .qpv-pre{font-weight:800;color:var(--accent);margin-bottom:2px}
 .qpv-in .qpv-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .qpv-in .qpv-mk,.qpv-in .pt-mk{white-space:nowrap;flex-shrink:0}
-.qpv-in .pt-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:3px 0}
+.qpv-in .pt-row{display:flex;align-items:baseline;gap:6px;margin:3px 0}
+.qpv-in .pt-label{flex:0 0 auto;white-space:nowrap;font-weight:800}
+.qpv-in .pt-txt{flex:1;min-width:0}
 .qpv-empty{color:var(--muted);font-weight:700;font-size:13px;text-align:center;padding:10px 0}
 .q-mini-btn{
   width:32px;height:32px;border-radius:10px;border:1px solid var(--line);
@@ -936,7 +938,8 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .pq-pill{background:var(--accent);color:#fff;padding:calc(2px * var(--fs)) calc(11px * var(--fs));border-radius:calc(6px * var(--fs));font-weight:800;font-size:calc(12.8px * var(--fs))}
 .pq-mark{background:#1e293b;color:#fff;padding:calc(2px * var(--fs)) calc(10px * var(--fs));border-radius:calc(6px * var(--fs));font-weight:700;font-size:calc(11.8px * var(--fs));white-space:nowrap}
 .pq-body{font-size:calc(14px * var(--fs));line-height:1.85}
-.pq-branch-row{display:flex;justify-content:space-between;align-items:baseline;gap:calc(10px * var(--fs));margin:calc(2px * var(--fs)) 0}
+.pq-branch-row{display:flex;align-items:baseline;gap:calc(6px * var(--fs));margin:calc(2px * var(--fs)) 0}
+.pq-branch-label{flex:0 0 auto;white-space:nowrap;font-weight:800}
 .pq-branch-txt{flex:1;min-width:0}
 .pq-branch-mark{white-space:nowrap;font-weight:800;flex-shrink:0}
 .a4-paper u,.qpv-in u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.6px}
@@ -4729,6 +4732,7 @@ function buildHeaderHTML(meta) {
 
 function buildQuestionPaperHTML(q, qi, meta) {
   const letters = meta.en || meta.fr || meta.tr ? ENG_ABC : ABJ;
+  let branchNo = 0, pointNo = 0;
   const blocksHTML = (q.blocks || []).map((b, bi) => {
     if (b.type === 'shape') return shapeBlockHTML(b, qi, bi);
     if (b.type === 'passage') {
@@ -4746,11 +4750,13 @@ function buildQuestionPaperHTML(q, qi, meta) {
       return rows ? `<table class="poetry-tbl pv-editable" data-pv-edit="block:${qi}:${bi}" title="اضغط للتعديل">${rows}</table>` : '';
     }
     if (b.type === 'branch' || b.type === 'point' || b.type === 'mcq') {
-      const prefix = b.type === 'branch' ? `<b>${letters[bi] || formatNum(bi + 1)})</b> ` : b.type === 'point' ? `<b>${formatNum(bi + 1)}-</b> ` : '';
+      const label = b.type === 'branch' ? `${letters[branchNo] || formatNum(branchNo + 1)})` : b.type === 'point' ? `${formatNum(pointNo + 1)}-` : '';
+      if (b.type === 'branch') branchNo++; else if (b.type === 'point') pointNo++;
+      const prefix = label ? `<span class="pq-branch-label">${label}</span>` : '';
       const opts = (b.opts || []).filter(Boolean);
       const optsHTML = opts.length ? `<div class="mcq-opts pv-editable" data-pv-edit="block:${qi}:${bi}" title="اضغط للتعديل">${opts.map((o, oi) => `<span>(${letters[oi]}) ${formatInlineText(esc(o))}</span>`).join('')}</div>` : '';
       const bmk = b.type === 'branch' && Number(b.mark) > 0 ? `<span class="pq-branch-mark pv-editable" data-pv-edit="bmark:${qi}:${bi}" title="اضغط لتعديل درجة الفرع">(${formatNum(b.mark)} ${meta.markWord})</span>` : '';
-      return `<div class="pq-branch-row pv-editable" data-pv-edit="block:${qi}:${bi}" title="اضغط للتعديل"><div class="pq-branch-txt">${prefix}${formatInlineText(cleanHTML(b.html || ''))}</div>${bmk}</div>${optsHTML}`;
+      return `<div class="pq-branch-row pv-editable" data-pv-edit="block:${qi}:${bi}" title="اضغط للتعديل">${prefix}<div class="pq-branch-txt">${formatInlineText(cleanHTML(b.html || ''))}</div>${bmk}</div>${optsHTML}`;
     }
     if (b.type === 'lines') {
       return `<div class="pv-editable" data-pv-edit="block:${qi}:${bi}" title="اضغط للتعديل">${Array.from({ length: b.count || 3 }, () => '<div class="ans-line"></div>').join('')}</div>`;
@@ -5422,7 +5428,7 @@ async function exportWordDoc() {
       .pq-card{border:1pt solid #cbd5e1;padding:7pt;margin-bottom:8pt}
       .pq-pill{background:${primary};color:#fff;padding:2pt 8pt;font-weight:bold}
       .pq-mark{background:#1e293b;color:#fff;padding:2pt 7pt;font-weight:bold;float:left}
-      .pq-branch-row{margin:2pt 0}.pq-branch-mark{float:left;font-weight:bold;white-space:nowrap}
+      .pq-branch-row{display:table;width:100%;margin:2pt 0}.pq-branch-label,.pq-branch-txt,.pq-branch-mark{display:table-cell;vertical-align:top}.pq-branch-label{width:1%;white-space:nowrap;font-weight:bold;padding:0 3pt}.pq-branch-mark{width:1%;font-weight:bold;white-space:nowrap;padding:0 3pt}
       .quran-box{border:1.2pt double #64748b;padding:6pt 10pt;margin:4pt 0;background:#fdfcf7;text-align:justify}.quran-text{font-family:'Amiri','Traditional Arabic',serif;font-size:14pt;line-height:2}.quran-ref{font-size:9pt;color:#475569;text-align:left}
       .poetry-tbl{width:100%;border-collapse:collapse}.poetry-tbl td{width:46%;padding:2pt;font-weight:bold}.poetry-tbl td.sep{width:8%;text-align:center}
       .exam-tbl{width:100%;border-collapse:collapse}.exam-tbl th,.exam-tbl td{border:1pt solid #64748b;padding:4pt;text-align:center}
@@ -5591,6 +5597,7 @@ function buildInlinePreviewHTML(q, qi) {
     return `<div class="qpv-in" dir="${dir}"><div class="qpv-empty">السؤال فارغ — اضغط 👁️ للعودة وكتابة السؤال</div></div>`;
   }
   const mk = questionMark(q) > 0 ? `<span class="qpv-mk">(${formatNum(questionMark(q))} ${meta.markWord})</span>` : '';
+  let branchNo = 0, pointNo = 0;
   const body = blocks.map((b, bi) => {
     if (b.type === 'shape') return shapeBlockHTML(b, qi, bi);
     if (b.type === 'passage') {
@@ -5608,11 +5615,13 @@ function buildInlinePreviewHTML(q, qi) {
       return rows ? `<table class="poetry-tbl">${rows}</table>` : '';
     }
     if (b.type === 'branch' || b.type === 'point' || b.type === 'mcq') {
-      const prefix = b.type === 'branch' ? `<b>${letters[bi] || formatNum(bi + 1)})</b> ` : b.type === 'point' ? `<b>${formatNum(bi + 1)}-</b> ` : '';
+      const label = b.type === 'branch' ? `${letters[branchNo] || formatNum(branchNo + 1)})` : b.type === 'point' ? `${formatNum(pointNo + 1)}-` : '';
+      if (b.type === 'branch') branchNo++; else if (b.type === 'point') pointNo++;
+      const prefix = label ? `<span class="pt-label">${label}</span>` : '';
       const opts = (b.opts || []).filter(Boolean);
       const optsHTML = opts.length ? `<div class="mcq-opts">${opts.map((o, oi) => `<span>(${letters[oi]}) ${formatInlineText(esc(o))}</span>`).join('')}</div>` : '';
       const bmk = b.type === 'branch' && Number(b.mark) > 0 ? `<span class="pt-mk">(${formatNum(b.mark)} ${meta.markWord})</span>` : '';
-      return `<div class="pt-row"><div>${prefix}${formatInlineText(cleanHTML(b.html || ''))}</div>${bmk}</div>${optsHTML}`;
+      return `<div class="pt-row">${prefix}<div class="pt-txt">${formatInlineText(cleanHTML(b.html || ''))}</div>${bmk}</div>${optsHTML}`;
     }
     if (b.type === 'lines') {
       return Array.from({ length: b.count || 3 }, () => '<div class="ans-line"></div>').join('');
@@ -6148,7 +6157,7 @@ window.__handleBack=function(){
 
 
 /* Forced update check */
-const APP_VERSION_CODE = 35;
+const APP_VERSION_CODE = 36;
 const UPDATE_URL = 'https://raw.githubusercontent.com/leoemad86/examy-updates/main/update.json';
 const IOS_APP_URL = 'https://leoemad86.github.io/examy-updates/';
 function showUpdateBlock(msg, apkUrl, dismissible){
@@ -6301,6 +6310,7 @@ const WHATS_NEW = {
   versionCode: APP_VERSION_CODE,
   title: '✨ ما الجديد في هذا التحديث؟',
   items: [
+    '📝 الفرع ومنطوقه بنفس السطر، وإذا طال النص يلتف تحت النص لا تحت الفرع',
     '👀 إصلاح معاينة الورقة: تظهر كاملة بعرض الشاشة دون قص جانبي، وخط الورقة صار نسخاً عربياً واضحاً والحركات بحجم طبيعي ملتصقة بالحروف',
     '✏️ تعديل مباشر من المعاينة: اضغط أي سؤال أو فرع أو معلومة ترويسة في ورقة المعاينة وعدّلها وارجع للمعاينة محدّثة',
     '🔔 إشعارات التطبيق: تنبيهات التحديثات والإعلانات من مصمم التطبيق، فعّلها من الشاشة الرئيسية',
