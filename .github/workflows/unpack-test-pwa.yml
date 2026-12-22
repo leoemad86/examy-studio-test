@@ -1,0 +1,47 @@
+name: Unpack Examy Studio test PWA
+on:
+  push:
+    paths:
+      - '.github/workflows/unpack-test-pwa.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace repository files with package contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/pkg
+          mkdir -p /tmp/pkg
+          unzip -q examy-studio-test-pwa.zip -d /tmp/pkg
+          echo 'Package contents:'
+          find /tmp/pkg -maxdepth 3 -print | sort
+          if [ -f /tmp/pkg/index.html ]; then
+            SRC=/tmp/pkg
+          else
+            COUNT=$(find /tmp/pkg -mindepth 1 -maxdepth 1 -type d | wc -l)
+            FILES=$(find /tmp/pkg -mindepth 1 -maxdepth 1 -type f | wc -l)
+            if [ "$COUNT" -eq 1 ] && [ "$FILES" -eq 0 ]; then
+              SRC=$(find /tmp/pkg -mindepth 1 -maxdepth 1 -type d)
+            else
+              echo 'index.html not found at package root or single top folder' >&2
+              exit 1
+            fi
+          fi
+          test -f "$SRC/index.html"
+          echo "Using package root: $SRC"
+          if [ -f "$SRC/update.json" ]; then cat "$SRC/update.json"; echo; fi
+          grep -R -E '"versionCode"[[:space:]]*:[[:space:]]*36|versionCode[^0-9]*36' "$SRC" >/dev/null || { echo 'versionCode 36 not found in package' >&2; exit 1; }
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          ls -la
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Update Examy Studio test PWA to versionCode 36'
+          git push
