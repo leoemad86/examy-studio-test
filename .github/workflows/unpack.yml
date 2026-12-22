@@ -1,0 +1,46 @@
+name: unpack
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'examy-studio-test-pwa.zip'
+      - '.github/workflows/unpack.yml'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace with new PWA versionCode 35
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, shutil
+          z=pathlib.Path('examy-studio-test-pwa.zip')
+          if not z.exists(): raise SystemExit('zip missing')
+          out=pathlib.Path('/tmp/unpack'); shutil.rmtree(out, ignore_errors=True); out.mkdir(parents=True)
+          with zipfile.ZipFile(z) as f: f.extractall(out)
+          indexes=sorted(out.rglob('index.html'), key=lambda p: len(p.parts))
+          if not indexes: raise SystemExit('index.html not found')
+          src=indexes[0].parent
+          print('source:', src)
+          for p in list(pathlib.Path('.').iterdir()):
+              if p.name in ('.git', '.github', 'examy-studio-test-pwa.zip'): continue
+              shutil.rmtree(p) if p.is_dir() else p.unlink()
+          for p in src.rglob('*'):
+              rel=p.relative_to(src)
+              if rel.parts and rel.parts[0] in ('.git',): continue
+              dest=pathlib.Path(rel)
+              if p.is_dir(): dest.mkdir(parents=True, exist_ok=True)
+              else:
+                  dest.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(p, dest)
+          z.unlink()
+          pathlib.Path('.nojekyll').touch(exist_ok=True)
+          wf=pathlib.Path('.github/workflows/unpack.yml')
+          if wf.exists(): wf.unlink()
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Update Examy Studio test PWA to versionCode 35'
+          git push
