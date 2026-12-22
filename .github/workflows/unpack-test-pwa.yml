@@ -1,0 +1,27 @@
+name: Unpack test PWA
+on:
+  push:
+    paths:
+      - '.github/workflows/unpack-test-pwa.yml'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace site files with package contents
+        run: |
+          set -euo pipefail
+          test -f examy-studio-test-pwa.zip
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q examy-studio-test-pwa.zip -d /tmp/pkg
+          test -f /tmp/pkg/index.html
+          grep -Eq '"versionCode"[[:space:]]*:[[:space:]]*37' /tmp/pkg/update.json
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/pkg/. .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Update iPhone test page to versionCode 37'
+          git push
