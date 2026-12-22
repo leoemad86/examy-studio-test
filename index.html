@@ -815,7 +815,11 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .pv-page .shp-mv:hover{outline-color:var(--primary-border)}
 .pv-page .shp-mv.sel{outline:2px solid var(--primary)}
 .pv-page .shp-mv.drag{cursor:grabbing}
-.pv-page .q-fig,.pv-page .rs-tbl{position:relative}
+.pv-page .q-fig{cursor:grab;touch-action:none;position:relative;z-index:2;outline:1.5px dashed transparent;outline-offset:3px;transition:outline-color .15s}
+.pv-page .q-fig:hover{outline-color:var(--primary-border)}
+.pv-page .q-fig.drag{cursor:grabbing}
+.pv-page .q-fig img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.pv-page .rs-tbl{position:relative}
 .pv-page .rs-tbl{cursor:pointer}
 .rs-tbl.has-rh td,.rs-tbl.has-rh th{height:calc(var(--rh) * 1px * var(--fs,1))}
 .pv-page .rs-sel{outline:2px solid #4C86D8!important;outline-offset:3px}
@@ -981,6 +985,9 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .pv-page .pq-body .shp-mv{
   transform:translate(calc(var(--ox, 0px) * var(--fs)), calc(var(--oy, 0px) * var(--fs)))!important;
 }
+.pv-page .pq-body .q-fig{
+  transform:translate(calc(var(--ox, 0px) * var(--fs)), calc(var(--oy, 0px) * var(--fs)))!important;
+}
 
 /* Underline toolbar button in Arabic & Islamic */
 .u-tool-btn{
@@ -1064,7 +1071,7 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .sqrt-rad{font-size:1.25em;line-height:1;margin-left:-1px}
 .sqrt-body{border-top:1.5px solid currentColor;padding:0 4px;line-height:1.2}
 .q-imgs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:5px 0}
-.q-fig{margin:0;max-width:100%;cursor:pointer}
+.q-fig{margin:0;max-width:100%;cursor:pointer;position:relative;transform:translate(calc(var(--ox, 0px) * var(--fs, 1)),calc(var(--oy, 0px) * var(--fs, 1)))}
 .q-crop{position:relative;width:100%;height:0;overflow:hidden}
 .q-crop .q-img{position:absolute;max-width:none;height:auto}
 .q-fig figcaption{text-align:center;font-size:.85em;font-weight:700}
@@ -1182,7 +1189,7 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .pv-cut{position:absolute;pointer-events:none;color:#8a9a94;font-size:10px;font-weight:800;direction:rtl;z-index:2}
 .pv-sheet-h .pv-cut{left:0;right:0;top:148.5mm;border-top:1.5px dashed #8a9a94}
 .pv-cut span{position:absolute;background:#fff;padding:0 6px;top:-8px;left:14px;line-height:14px}
-.pv-sheet .shp-mv{cursor:auto!important;outline:none!important}
+.pv-sheet .shp-mv{outline:none!important}
 
 @media print{
   @page{size:A4 portrait;margin:0}
@@ -1198,7 +1205,7 @@ button,input,select,textarea{font-family:inherit;color:inherit}
     margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always;
   }
   .pv-page:last-child{break-after:auto;page-break-after:auto}
-  .shp-mv{outline:none!important;cursor:auto!important}
+  .shp-mv,.q-fig{outline:none!important;cursor:auto!important}
   .rs-h{display:none!important}
   .rs-sel{outline:none!important}
   .pv-sheet{width:210mm!important;height:297mm!important;margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always}
@@ -2138,7 +2145,7 @@ const SAMPLE_EXAMS = {
     _sq('اكتب جملة مفيدة فيها مبتدأ وخبر، ثم ضع خطاً تحت الخبر.',[{type:'lines',count:2}],5)]},
   en:{subject:'English',grade:'5th Class',questions:[
     _sq('Read and answer:',[{type:'passage',html:'Sara goes to school by bus every morning. She likes English and drawing.',style:'box'},_br('How does Sara go to school?',5),_br('What does Sara like?',5)]),
-    _sq('Choose the correct answer:',[_mcq('She ___ to school every day.',['go','goes','going','gone'])],5),
+    _sq('',[_br('Choose the correct answer between the brackets:',2.5),_mcq('She ___ to school every day.',['go','goes','going','gone']),_br('Match between (List A) and (List B):',2.5),{type:'match',rows:[{a:'shark is',b:'clothes'},{a:'wash',b:'the house'},{a:'help',b:'with homework'}]}]),
     _sq('Write two sentences about your school.',[{type:'lines',count:3}],5)]},
   is:{subject:'التربية الإسلامية',grade:'الخامس الابتدائي',questions:[
     _sq('أجب عما يأتي:',[_br('ما معنى الصدق في كلامك وعملك؟',5),_br('اذكر عملاً واحداً يدل على برّ الوالدين.',5)]),
@@ -2193,6 +2200,18 @@ function buildSampleTemplate(id) {
     questions: JSON.parse(JSON.stringify(d.questions)), sampleTemplateId:id
   };
 }
+function isOldEnglishSampleQuestions(qs) {
+  return Array.isArray(qs) && qs.length === 3 &&
+    plainText(qs[1] && qs[1].title) === 'Choose the correct answer:' &&
+    (qs[1].blocks || []).length === 1 && qs[1].blocks[0].type === 'mcq' &&
+    plainText(qs[1].blocks[0].html) === 'She ___ to school every day.' &&
+    plainText(qs[2] && qs[2].title) === 'Write two sentences about your school.';
+}
+function migrateOldEnglishSampleState() {
+  if (state && state.sampleTemplateId === 'en' && isOldEnglishSampleQuestions(state.questions)) {
+    state.questions = buildSampleTemplate('en').questions;
+  }
+}
 function ensureSampleContent() {
   try {
     const storedTemplates = ld(SAMPLE_TEMPLATES_KEY, null);
@@ -2209,7 +2228,24 @@ function ensureSampleContent() {
           tpl.school = 'مدرسة القبس الابتدائية للبنات'; changed = true;
         }
       });
+      const enTpl = storedTemplates.en;
+      if (enTpl && isOldEnglishSampleQuestions(enTpl.questions)) {
+        enTpl.questions = buildSampleTemplate('en').questions;
+        changed = true;
+      }
       if (changed) sv(SAMPLE_TEMPLATES_KEY, storedTemplates);
+      const bkOld = ld(BANK_KEY, []);
+      let bkChanged = false;
+      bkOld.forEach((q, i) => {
+        if (q && q.sampleId === 'sample-en-2' && plainText(q.title) === 'Choose the correct answer:' &&
+            (q.blocks || []).length === 1 && q.blocks[0].type === 'mcq' &&
+            plainText(q.blocks[0].html) === 'She ___ to school every day.') {
+          const keep = { tag:q.tag, subjectId:q.subjectId, sample:true, sampleId:q.sampleId };
+          bkOld[i] = { ...JSON.parse(JSON.stringify(SAMPLE_EXAMS.en.questions[1])), ...keep };
+          bkChanged = true;
+        }
+      });
+      if (bkChanged) sv(BANK_KEY, bkOld);
     }
     if (!ld(SAMPLE_SEED_KEY, null)) {
       const bk = ld(BANK_KEY, []);
@@ -3688,6 +3724,14 @@ function shapeSVG(b) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(mnx - pad)} ${f1(mny - pad)} ${f1(w)} ${f1(h)}" style="width:100%;height:auto;display:block" font-family="Cairo,Tahoma,sans-serif">${o}</svg>`;
 }
 
+function imageFigureHTML(m, qi, bi, mi) {
+  const w = Math.max(10, Math.min(100, +m.w || 45));
+  const ox = Math.round(+m.ox || 0), oy = Math.round(+m.oy || 0);
+  return `<figure class="q-fig" style="width:${w}%;--w:${w};--ox:${ox}px;--oy:${oy}px;transform:translate(calc(${ox}px * var(--fs, 1)),calc(${oy}px * var(--fs, 1)))" data-q="${qi}" data-b="${bi}" data-m="${mi}" data-ox="${ox}" data-oy="${oy}">
+          <div class="q-crop" style="padding-bottom:${100 / (m.ar || 1.33)}%"><img class="q-img" draggable="false" src="${m.src}" style="width:100%;left:0;top:0"></div>
+          ${m.cap ? `<figcaption>${formatInlineText(esc(m.cap))}</figcaption>` : ''}
+        </figure>`;
+}
 function shapeBlockHTML(b, qi, bi) {
   const al = b.align === 'right' ? 'right' : b.align === 'left' ? 'left' : 'center';
   const sz = Math.max(15, Math.min(100, +b.size || 45));
@@ -4750,7 +4794,7 @@ function buildQuestionPaperHTML(q, qi, meta) {
       return rows ? `<table class="poetry-tbl pv-editable" data-pv-edit="block:${qi}:${bi}" title="اضغط للتعديل">${rows}</table>` : '';
     }
     if (b.type === 'branch' || b.type === 'point' || b.type === 'mcq') {
-      const label = b.type === 'branch' ? `${letters[branchNo] || formatNum(branchNo + 1)})` : b.type === 'point' ? `${formatNum(pointNo + 1)}-` : '';
+      const label = b.type === 'branch' ? ((meta.en || meta.fr || meta.tr) ? `${qPrefix(qi).replace('/', '').trim()}-${letters[branchNo] || formatNum(branchNo + 1)}` : `${letters[branchNo] || formatNum(branchNo + 1)})`) : b.type === 'point' ? `${formatNum(pointNo + 1)}-` : '';
       if (b.type === 'branch') branchNo++; else if (b.type === 'point') pointNo++;
       const prefix = label ? `<span class="pq-branch-label">${label}</span>` : '';
       const opts = (b.opts || []).filter(Boolean);
@@ -4779,27 +4823,25 @@ function buildQuestionPaperHTML(q, qi, meta) {
     }
     if (b.type === 'images') {
       return `<div class="q-imgs">${(b.imgs || []).map((m, mi) => `
-        <figure class="q-fig" style="width:${m.w || 45}%;--w:${m.w || 45}" data-q="${qi}" data-b="${bi}" data-m="${mi}">
-          <div class="q-crop" style="padding-bottom:${100 / (m.ar || 1.33)}%"><img class="q-img" src="${m.src}" style="width:100%;left:0;top:0"></div>
-          ${m.cap ? `<figcaption>${formatInlineText(esc(m.cap))}</figcaption>` : ''}
-        </figure>`).join('')}</div>`;
+        ${imageFigureHTML(m, qi, bi, mi)}`).join('')}</div>`;
     }
     return '';
   }).join('');
 
   const mk = questionMark(q) > 0 ? `<span class="pq-mark pv-editable" data-pv-edit="qmark:${qi}" title="اضغط لتعديل درجة السؤال">${formatNum(questionMark(q))} ${meta.markWord}</span>` : '';
   const pre = q.pre ? `<div class="pq-pre pv-editable" data-pv-edit="qpre:${qi}" title="اضغط للتعديل">${formatInlineText(cleanHTML(q.pre))}</div>` : '';
+  const showTop = !!plainText(q.title) || (mk && branchMarkSum(q) <= 0);
   return `
     <div class="pq-unit">
       ${pre}
       <div class="pq-card" data-pv-q="${qi}">
-        <div class="pq-top">
+        ${showTop ? `<div class="pq-top">
           <div class="pq-head">
             <span class="pq-pill pv-editable" data-pv-edit="qtitle:${qi}" title="اضغط للتعديل">${qPrefix(qi)}</span>
             <div class="pq-title pv-editable" data-pv-edit="qtitle:${qi}" title="اضغط للتعديل">${formatInlineText(cleanHTML(q.title || ''))}</div>
           </div>
           ${mk}
-        </div>
+        </div>` : ''}
         ${blocksHTML ? `<div class="pq-body">${blocksHTML}</div>` : ''}
       </div>
     </div>
@@ -4952,10 +4994,11 @@ function openPreview() {
     ov.querySelectorAll('.rs-h').forEach(h => h.remove());
     ov.querySelectorAll('.rs-sel,.shp-mv.sel').forEach(x => x.classList.remove('rs-sel', 'sel'));
   };
-  const reselect = () => {
+  let suppressPvClickUntil = 0;
+  const reselect = (preferredEl = null) => {
     clearSel();
     if (!selRef) return;
-    const el = ov.querySelector(selSel(selRef));
+    const el = (preferredEl && ov.contains(preferredEl)) ? preferredEl : ov.querySelector(selSel(selRef));
     if (!el) { selRef = null; selShp = null; return; }
     el.classList.add('rs-sel');
     if (selRef.kind === 'shape') el.classList.add('sel');
@@ -5029,6 +5072,26 @@ function openPreview() {
     fitPreview();
     reselect();
     if (pvBodyEl) { pvBodyEl.scrollTop = keepScrollTop; pvBodyEl.scrollLeft = keepScrollLeft; }
+    /* A saved free offset is in paper px scaled by --fs; when the paper
+       scale or split mode changes it could leave the sheet, so pull every
+       image back inside its page (both split copies share one offset). */
+    let figClamped = false;
+    const seenFig = new Set();
+    ov.querySelectorAll('.q-fig').forEach(el => {
+      const key = el.dataset.q + ':' + el.dataset.b + ':' + el.dataset.m;
+      if (seenFig.has(key)) return;
+      seenFig.add(key);
+      const blk = state.questions[+el.dataset.q]?.blocks[+el.dataset.b];
+      const img = blk && blk.imgs && blk.imgs[+el.dataset.m];
+      if (!img || (!img.ox && !img.oy)) return;
+      const before = (img.ox || 0) + ',' + (img.oy || 0);
+      clampFigToPaper(el, img);
+      if (before !== (img.ox || 0) + ',' + (img.oy || 0)) {
+        figClamped = true;
+        syncFigPos({ q:+el.dataset.q, b:+el.dataset.b, m:+el.dataset.m }, img);
+      }
+    });
+    if (figClamped) autoSave();
   };
 
 
@@ -5151,7 +5214,8 @@ function openPreview() {
     }
     if (blk.type === 'images') {
       await pvEditor('تعليقات الصور',
-        (blk.imgs || []).map((m, mi) => pvField(`تعليق الصورة ${formatNum(mi + 1)}`, pvTextInp('pvEdCap' + mi, m.cap || ''))).join('') || '<div class="pv-ed-note">لا صور في هذا العنصر.</div>',
+        ((blk.imgs || []).map((m, mi) => pvField(`تعليق الصورة ${formatNum(mi + 1)}`, pvTextInp('pvEdCap' + mi, m.cap || ''))).join('') || '<div class="pv-ed-note">لا صور في هذا العنصر.</div>')
+        + '<div class="pv-ed-note">اسحب الصورة في المعاينة لتحريكها بحرية داخل الورقة، واسحب مقابضها لتغيير حجمها.</div>',
         b => { (blk.imgs || []).forEach((m, mi) => { const el = b.querySelector('#pvEdCap' + mi); if (el) m.cap = el.value.trim(); }); pvSaveRefresh(); });
       return;
     }
@@ -5164,6 +5228,7 @@ function openPreview() {
     }
   }
   ov.addEventListener('click', e => {
+    if (Date.now() < suppressPvClickUntil) { e.preventDefault(); e.stopPropagation(); return; }
     if (e.target.closest('.pv-bar,.pv-fbar,.pv-edit-hint,.rs-h')) return;
     const resizeEl = e.target.closest('.shp-mv,.q-fig,.rs-tbl');
     if (resizeEl) {
@@ -5275,6 +5340,30 @@ function openPreview() {
     el.style.setProperty('--oy', oy + 'px');
     el.style.transform = `translate(calc(${ox}px * var(--fs, 1)),calc(${oy}px * var(--fs, 1)))`;
   };
+  const applyFigPos = (el, img) => {
+    const ox = Math.round(+img.ox || 0), oy = Math.round(+img.oy || 0);
+    el.dataset.ox = ox; el.dataset.oy = oy;
+    el.style.setProperty('--ox', ox + 'px');
+    el.style.setProperty('--oy', oy + 'px');
+    el.style.transform = `translate(calc(${ox}px * var(--fs, 1)),calc(${oy}px * var(--fs, 1)))`;
+  };
+  const figEls = r => [...ov.querySelectorAll(`.q-fig[data-q="${r.q}"][data-b="${r.b}"][data-m="${r.m}"]`)];
+  const syncFigPos = (r, img) => figEls(r).forEach(el => applyFigPos(el, img));
+  const clampFigToPaper = (el, img) => {
+    const paper = el.closest('.a4-paper');
+    if (!paper) return;
+    const pr = paper.getBoundingClientRect(), fr = el.getBoundingClientRect();
+    const zm = (+ov.querySelector('#pWrap').dataset.scale || 1) * (pvScale || 1);
+    let dx = 0, dy = 0;
+    if (fr.left < pr.left) dx = pr.left - fr.left;
+    else if (fr.right > pr.right) dx = pr.right - fr.right;
+    if (fr.top < pr.top) dy = pr.top - fr.top;
+    else if (fr.bottom > pr.bottom) dy = pr.bottom - fr.bottom;
+    if (dx || dy) {
+      img.ox = Math.round((+img.ox || 0) + dx / zm);
+      img.oy = Math.round((+img.oy || 0) + dy / zm);
+    }
+  };
   const startResize = (e, hd) => {
     e.preventDefault(); e.stopPropagation();
     const el = hd.parentElement, d = hd.dataset.d, r = selRef;
@@ -5288,7 +5377,7 @@ function openPreview() {
     const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
     let st, img;
     if (r.kind === 'shape') st = { v: +blk.size || 45, ox: +blk.ox || 0, oy: +blk.oy || 0 };
-    else if (r.kind === 'fig') { img = blk.imgs[r.m]; st = { v: +img.w || 45 }; }
+    else if (r.kind === 'fig') { img = blk.imgs[r.m]; st = { v: +img.w || 45, ox: +img.ox || 0, oy: +img.oy || 0 }; }
     else { ensureTableData(blk); st = { tw: +blk.tw || 100, rh: +blk.rh > 0 ? +blk.rh : (h0 / zm / fz / Math.max(1, blk.rows.length)) }; }
     const uniform = (dx, dy, k) => {
       const rx = hz ? (w0 + hz * dx * k) / w0 : 1, ry = vt ? (h0 + vt * dy) / h0 : 1;
@@ -5312,8 +5401,9 @@ function openPreview() {
       } else if (r.kind === 'fig') {
         const nv = clampN(st.v * uniform(dx, dy, 2), 10, 100);
         img.w = Math.round(nv * 10) / 10;
-        el.style.width = img.w + '%';
-        el.style.setProperty('--w', img.w);
+        figEls(r).forEach(x => { x.style.width = img.w + '%'; x.style.setProperty('--w', img.w); });
+        clampFigToPaper(el, img);
+        syncFigPos(r, img);
       } else {
         if (hz) {
           blk.tw = Math.round(clampN(st.tw * (w0 + hz * dx * 2) / w0, 20, 100) * 10) / 10;
@@ -5337,18 +5427,61 @@ function openPreview() {
     window.addEventListener('pointercancel', onUp);
   };
   ov.addEventListener('pointerdown', e => {
-    if (splitMode !== 'off') return;
     const hd = e.target.closest('.rs-h');
     if (hd) { startResize(e, hd); return; }
     const mv = e.target.closest('.shp-mv');
     const fig = mv ? null : e.target.closest('.q-fig');
     const tb = (mv || fig) ? null : e.target.closest('.rs-tbl');
     if (!mv && !fig && !tb) { selShp = null; selRef = null; clearSel(); return; }
-    if (fig || tb) {
-      const t = fig || tb;
+    if (tb) {
       selShp = null;
-      selRef = fig ? { kind: 'fig', q: +t.dataset.q, b: +t.dataset.b, m: +t.dataset.m } : { kind: 'tbl', q: +t.dataset.q, b: +t.dataset.b };
-      reselect();
+      selRef = { kind: 'tbl', q: +tb.dataset.q, b: +tb.dataset.b };
+      reselect(tb);
+      return;
+    }
+    if (fig) {
+      const r = { kind: 'fig', q: +fig.dataset.q, b: +fig.dataset.b, m: +fig.dataset.m };
+      const blk = state.questions[r.q]?.blocks[r.b], img = blk && blk.imgs && blk.imgs[r.m];
+      selShp = null; selRef = r;
+      reselect(fig);
+      if (!img || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const paper = fig.closest('.a4-paper');
+      const startRect = fig.getBoundingClientRect();
+      const paperRect = paper ? paper.getBoundingClientRect() : null;
+      const sx = e.clientX, sy = e.clientY, ox0 = +img.ox || 0, oy0 = +img.oy || 0;
+      const zm = (+ov.querySelector('#pWrap').dataset.scale || 1) * (pvScale || 1);
+      const pid = e.pointerId;
+      let dragging = false;
+      try { fig.setPointerCapture(pid); } catch (_) {}
+      const clampRange = (v, lo, hi) => lo > hi ? lo : Math.max(lo, Math.min(hi, v));
+      const onMove = ev => {
+        if (ev.pointerId !== pid) return;
+        let dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!dragging && Math.hypot(dx, dy) < 5) return;
+        if (!dragging) { dragging = true; fig.classList.add('drag'); ov.focus(); }
+        ev.preventDefault();
+        if (paperRect) {
+          dx = clampRange(dx, paperRect.left - startRect.left, paperRect.right - startRect.right);
+          dy = clampRange(dy, paperRect.top - startRect.top, paperRect.bottom - startRect.bottom);
+        }
+        img.ox = Math.round(ox0 + dx / zm);
+        img.oy = Math.round(oy0 + dy / zm);
+        syncFigPos(r, img);
+      };
+      const onUp = ev => {
+        if (ev.pointerId !== pid) return;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        fig.classList.remove('drag');
+        if (dragging) {
+          suppressPvClickUntil = Date.now() + 600;
+          snap(); autoSave();
+        }
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
       return;
     }
     e.preventDefault(); ov.focus();
@@ -5361,15 +5494,31 @@ function openPreview() {
     const sx = e.clientX, sy = e.clientY, ox0 = +blk.ox || 0, oy0 = +blk.oy || 0;
     const zm = (+ov.querySelector('#pWrap').dataset.scale || 1) * (pvScale || 1);
     const onMove = ev => { blk.ox = Math.round(ox0 + (ev.clientX - sx) / zm); blk.oy = Math.round(oy0 + (ev.clientY - sy) / zm); applyShpPos(el, blk); };
-    const onUp = () => { el.classList.remove('drag'); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); snap(); autoSave(); };
+    const onUp = () => { el.classList.remove('drag'); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); snap(); autoSave(); if (splitMode !== 'off') renderPages(); };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   });
   ov.addEventListener('keydown', e => {
-    if (!selShp || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const step = e.shiftKey ? 10 : 2;
+    if (selRef && selRef.kind === 'fig') {
+      const blk = state.questions[selRef.q]?.blocks[selRef.b], img = blk && blk.imgs && blk.imgs[selRef.m];
+      if (!img) return;
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') img.ox = (+img.ox || 0) - step;
+      if (e.key === 'ArrowRight') img.ox = (+img.ox || 0) + step;
+      if (e.key === 'ArrowUp') img.oy = (+img.oy || 0) - step;
+      if (e.key === 'ArrowDown') img.oy = (+img.oy || 0) + step;
+      const el = ov.querySelector(selSel(selRef));
+      if (el) { applyFigPos(el, img); clampFigToPaper(el, img); }
+      syncFigPos(selRef, img);
+      autoSave();
+      return;
+    }
+    if (!selShp) return;
     const blk = state.questions[selShp.q]?.blocks[selShp.b]; if (!blk) return;
     e.preventDefault();
-    const step = e.shiftKey ? 10 : 2;
     if (e.key === 'ArrowLeft') blk.ox = (+blk.ox || 0) - step;
     if (e.key === 'ArrowRight') blk.ox = (+blk.ox || 0) + step;
     if (e.key === 'ArrowUp') blk.oy = (+blk.oy || 0) - step;
@@ -5389,7 +5538,7 @@ function openPreview() {
     if (window.visualViewport) window.visualViewport.removeEventListener('resize', onPvResize);
     ov.remove();
   };
-  ov.querySelector('#pClose').onclick = () => { if (selShp) snap(); closePreview(); };
+  ov.querySelector('#pClose').onclick = () => { if (selShp || selRef) snap(); closePreview(); };
   renderPages();
   requestAnimationFrame(fitPreview);
 }
@@ -5405,6 +5554,18 @@ async function exportWordDoc() {
   }
   let body = buildPaperHTML(pvScale, 0, 1, state.questions.map((q, i) => ({ q, i })));
   wordShapePNG = null;
+  try {
+    const wordDoc = new DOMParser().parseFromString(body, 'text/html');
+    wordDoc.querySelectorAll('.q-fig').forEach(el => {
+      const ox = Math.round(+el.dataset.ox || 0), oy = Math.round(+el.dataset.oy || 0);
+      el.style.transform = 'none';
+      el.style.display = 'inline-block';
+      el.style.verticalAlign = 'top';
+      el.style.marginLeft = ox + 'px';
+      el.style.marginTop = oy + 'px';
+    });
+    body = wordDoc.body.innerHTML;
+  } catch (e) {}
   if (state.qDivOn) {
     const dcol = state.qDivColor === 'black' ? '#000' : state.qDivColor === 'accent' ? primary : '#64748b';
     let n = 0;
@@ -5436,6 +5597,7 @@ async function exportWordDoc() {
       .exam-tbl-cap{font-weight:bold;margin-bottom:3pt}
       .match-tbl{width:100%;border-collapse:collapse}.match-tbl td{width:50%;padding:3pt 6pt;vertical-align:top}.match-tbl .mt-box{display:inline-block;width:16pt;height:12pt;border:1pt solid #475569;margin-left:5pt}
       .paper-foot{padding-top:6pt;margin-top:10pt;font-weight:bold;text-align:center}.paper-foot .foot-teacher{float:left;text-align:left}
+      .q-imgs{text-align:center;margin:4pt 0}.q-fig{display:inline-block;vertical-align:top;margin:0}.q-crop{position:relative;width:100%;overflow:hidden}.q-crop .q-img{position:absolute;max-width:none}.q-fig figcaption{text-align:center;font-weight:bold}
       u{text-decoration:underline}
     </style></head><body>${body}</body></html>`;
   downloadBlob(new Blob(['﻿', doc], { type: 'application/msword' }), `${state.examTitle || 'exam'}.doc`);
@@ -5615,7 +5777,7 @@ function buildInlinePreviewHTML(q, qi) {
       return rows ? `<table class="poetry-tbl">${rows}</table>` : '';
     }
     if (b.type === 'branch' || b.type === 'point' || b.type === 'mcq') {
-      const label = b.type === 'branch' ? `${letters[branchNo] || formatNum(branchNo + 1)})` : b.type === 'point' ? `${formatNum(pointNo + 1)}-` : '';
+      const label = b.type === 'branch' ? ((meta.en || meta.fr || meta.tr) ? `${qPrefix(qi).replace('/', '').trim()}-${letters[branchNo] || formatNum(branchNo + 1)}` : `${letters[branchNo] || formatNum(branchNo + 1)})`) : b.type === 'point' ? `${formatNum(pointNo + 1)}-` : '';
       if (b.type === 'branch') branchNo++; else if (b.type === 'point') pointNo++;
       const prefix = label ? `<span class="pt-label">${label}</span>` : '';
       const opts = (b.opts || []).filter(Boolean);
@@ -5642,19 +5804,16 @@ function buildInlinePreviewHTML(q, qi) {
     }
     if (b.type === 'images') {
       return `<div class="q-imgs">${(b.imgs || []).map((m, mi) => `
-        <figure class="q-fig" style="width:${m.w || 45}%;--w:${m.w || 45}" data-q="${qi}" data-b="${bi}" data-m="${mi}">
-          <div class="q-crop" style="padding-bottom:${100 / (m.ar || 1.33)}%"><img class="q-img" src="${m.src}" style="width:100%;left:0;top:0"></div>
-          ${m.cap ? `<figcaption>${formatInlineText(esc(m.cap))}</figcaption>` : ''}
-        </figure>`).join('')}</div>`;
+        ${imageFigureHTML(m, qi, bi, mi)}`).join('')}</div>`;
     }
     return '';
   }).join('');
   return `<div class="qpv-in" dir="${dir}">
     ${q.pre ? `<div class="qpv-pre">${formatInlineText(cleanHTML(q.pre))}</div>` : ''}
-    <div class="qpv-head">
+    ${title || (mk && branchMarkSum(q) <= 0) ? `<div class="qpv-head">
       <div class="qpv-t"><b>${qPrefix(qi)}</b> ${formatInlineText(cleanHTML(q.title || ''))}</div>
       ${mk}
-    </div>
+    </div>` : ''}
     ${body}
   </div>`;
 }
@@ -6157,7 +6316,7 @@ window.__handleBack=function(){
 
 
 /* Forced update check */
-const APP_VERSION_CODE = 36;
+const APP_VERSION_CODE = 37;
 const UPDATE_URL = 'https://raw.githubusercontent.com/leoemad86/examy-updates/main/update.json';
 const IOS_APP_URL = 'https://leoemad86.github.io/examy-updates/';
 function showUpdateBlock(msg, apkUrl, dismissible){
@@ -6310,7 +6469,8 @@ const WHATS_NEW = {
   versionCode: APP_VERSION_CODE,
   title: '✨ ما الجديد في هذا التحديث؟',
   items: [
-    '📝 الفرع ومنطوقه بنفس السطر، وإذا طال النص يلتف تحت النص لا تحت الفرع',
+    '🖼️ صورة السؤال صارت تُسحب بحرية داخل الورقة من المعاينة، وموضعها وحجمها يُحفظان ويظهران بالطباعة وPDF وWord',
+    '📝 الفرع ومنطوقه بنفس السطر، وقالب الإنكليزي صار Q2-A وQ2-B مثل أوراق الامتحان',
     '👀 إصلاح معاينة الورقة: تظهر كاملة بعرض الشاشة دون قص جانبي، وخط الورقة صار نسخاً عربياً واضحاً والحركات بحجم طبيعي ملتصقة بالحروف',
     '✏️ تعديل مباشر من المعاينة: اضغط أي سؤال أو فرع أو معلومة ترويسة في ورقة المعاينة وعدّلها وارجع للمعاينة محدّثة',
     '🔔 إشعارات التطبيق: تنبيهات التحديثات والإعلانات من مصمم التطبيق، فعّلها من الشاشة الرئيسية',
@@ -6363,6 +6523,7 @@ setTimeout(maybeShowWhatsNew, 700);
   const saved = ld(CUR_KEY, null);
   if (saved && saved.questions) {
     state = Object.assign({}, state, saved);
+    migrateOldEnglishSampleState();
     if (typeof saved.arabicDigits !== 'boolean') state.arabicDigits = saved.numStyle === 'ar';
     migrateHdrPos();
   }
