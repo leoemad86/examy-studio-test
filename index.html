@@ -353,7 +353,7 @@ html,body{background:#F7F6FA}
   --ok:#1F7A54;
   --ok-soft:#E4F5EC;
   --ui-font:'Cairo','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif;
-  --paper-font:'Cairo','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif;
+  --paper-font:'Noto Naskh Arabic','Droid Arabic Naskh',Tahoma,serif;
   --r:18px;
   --sh:0 2px 12px rgba(20,38,32,.05);
   --sh-lg:0 16px 40px rgba(20,38,32,.14);
@@ -625,7 +625,7 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .qpv-in{
   --fs:1;--accent:var(--primary);
   margin-top:12px;background:#fff;color:#0f172a;border:1.5px solid var(--line);border-radius:4px;
-  padding:8px 11px;font-family:var(--paper-font);font-weight:700;font-size:15.5px;line-height:1.95;
+  padding:8px 11px;font-family:var(--paper-font);font-weight:600;font-size:15.5px;line-height:1.95;font-feature-settings:'ccmp' 1,'mark' 1,'mkmk' 1;text-rendering:optimizeLegibility;
 }
 .qpv-in .qpv-pre{font-weight:800;color:var(--accent);margin-bottom:2px}
 .qpv-in .qpv-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -685,10 +685,12 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .hk-sz-btn:active{background:var(--primary);color:#fff}
 .hk-sz-val{min-width:40px;text-align:center;font-size:12px;font-weight:800;color:var(--ink);cursor:pointer;padding:0 2px}
 .hk-mark{
-  font-size:calc(1em * var(--hk-scale, 1.35));
-  font-weight:700;
+  font-size:calc(1em * var(--hk-scale, 1));
+  font-weight:inherit;
   font-family:inherit;
-  line-height:1;
+  line-height:inherit;
+  letter-spacing:0;
+  font-feature-settings:'ccmp' 1,'mark' 1,'mkmk' 1;
   display:inline;
 }
 
@@ -791,8 +793,9 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .pv-size{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:800}
 .pv-size .btn{min-width:44px}
 .pv-size select{min-height:38px;min-width:84px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:800}
-.pv-body{flex:1;overflow:auto;padding:14px}
-.pv-wrap{width:fit-content;margin:0 auto}
+.pv-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px;direction:ltr}
+.pv-wrap{position:relative;margin:0 auto;direction:ltr}
+.pv-scale{width:794px;transform-origin:top left;direction:rtl}
 .a4-paper{
   --fs:1;
   --accent:var(--primary);
@@ -801,6 +804,8 @@ button,input,select,textarea{font-family:inherit;color:inherit}
   background:#fff;
   color:#0f172a;
   font-family:var(--paper-font);
+  font-feature-settings:'ccmp' 1,'mark' 1,'mkmk' 1;
+  text-rendering:optimizeLegibility;
   padding:var(--paper-top,11mm) var(--paper-right,13mm) var(--paper-bottom,11mm) var(--paper-left,13mm);
   box-shadow:var(--sh-lg);
 }
@@ -890,7 +895,7 @@ button,input,select,textarea{font-family:inherit;color:inherit}
   gap:calc(10px * var(--fs));
   border-bottom:2px solid var(--accent);
   padding-bottom:calc(8px * var(--fs));margin-bottom:calc(8px * var(--fs));
-  font-size:calc(13px * var(--fs));font-weight:700;line-height:1.65;
+  font-size:calc(13px * var(--fs));font-weight:600;line-height:1.75;
 }
 .hdr-s{text-align:start}.hdr-c{text-align:center}.hdr-e{text-align:end}
 .logo-box{
@@ -927,10 +932,10 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 }
 .pq-top{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(8px * var(--fs));margin-bottom:calc(5px * var(--fs))}
 .pq-head{display:flex;align-items:flex-start;gap:calc(8px * var(--fs));flex:1;min-width:0}
-.pq-title{font-weight:700;font-size:calc(13.5px * var(--fs));line-height:1.68;min-width:0;flex:1}
+.pq-title{font-weight:600;font-size:calc(14px * var(--fs));line-height:1.85;min-width:0;flex:1}
 .pq-pill{background:var(--accent);color:#fff;padding:calc(2px * var(--fs)) calc(11px * var(--fs));border-radius:calc(6px * var(--fs));font-weight:800;font-size:calc(12.8px * var(--fs))}
 .pq-mark{background:#1e293b;color:#fff;padding:calc(2px * var(--fs)) calc(10px * var(--fs));border-radius:calc(6px * var(--fs));font-weight:700;font-size:calc(11.8px * var(--fs));white-space:nowrap}
-.pq-body{font-size:calc(13.5px * var(--fs));line-height:1.68}
+.pq-body{font-size:calc(14px * var(--fs));line-height:1.85}
 .pq-branch-row{display:flex;justify-content:space-between;align-items:baseline;gap:calc(10px * var(--fs));margin:calc(2px * var(--fs)) 0}
 .pq-branch-txt{flex:1;min-width:0}
 .pq-branch-mark{white-space:nowrap;font-weight:800;flex-shrink:0}
@@ -1182,7 +1187,8 @@ button,input,select,textarea{font-family:inherit;color:inherit}
   .welcome-screen,.screen,#toast,.mdl-bk,.pv-bar,.pv-fbar,.pv-edit-hint{display:none!important}
   #pv{display:block!important;position:static!important;background:none!important;padding-top:0!important}
   .pv-body{overflow:visible!important;padding:0!important}
-  .pv-wrap{zoom:1!important;width:auto!important}
+  .pv-wrap{width:auto!important;height:auto!important;margin:0!important}
+  .pv-scale{width:auto!important;transform:none!important}
   .pv-page{
     box-sizing:border-box!important;width:210mm!important;height:297mm!important;
     padding:var(--paper-top,11mm) var(--paper-right,13mm) var(--paper-bottom,11mm) var(--paper-left,13mm)!important;
@@ -1472,6 +1478,8 @@ const PALETTE_KEY = 'examy_studio_palette_v4';
 const PALETTE_CHOICE_KEY = 'examy_studio_palette_choice_v1';
 const DEFAULT_PALETTE_ID = 'plum';
 const FONT_KEY = 'examy_studio_font_v4';
+const FONT_EXPLICIT_KEY = 'examy_studio_font_explicit_v1';
+const DEFAULT_PAPER_FONT = 'Noto Naskh Arabic';
 
 const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 const AR_ORD = ['١','٢','٣','٤','٥','٦','٧','٨','٩','١٠','١١','١٢'];
@@ -1488,9 +1496,9 @@ const PALETTES = [
 ];
 
 const FONTS = [
-  { id:'Cairo', name:'Cairo — كايرو (افتراضي)', css:"'Cairo','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif", word:'Cairo' },
+  { id:'Noto Naskh Arabic', name:'Noto Naskh — نسخ نوتو (افتراضي الورقة)', css:"'Noto Naskh Arabic','Droid Arabic Naskh',Tahoma,serif", word:'Noto Naskh Arabic' },
+  { id:'Cairo', name:'Cairo — كايرو', css:"'Cairo','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif", word:'Cairo' },
   { id:'Tajawal', name:'Tajawal — تجوال', css:"'Tajawal','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif", word:'Tajawal' },
-  { id:'Noto Naskh Arabic', name:'Noto Naskh — نسخ نوتو', css:"'Noto Naskh Arabic','Droid Arabic Naskh',Tahoma,serif", word:'Noto Naskh Arabic' },
   { id:'Amiri', name:'Amiri — أميري (أدبي / شعري)', css:"'Amiri','Noto Naskh Arabic','Droid Arabic Naskh',Tahoma,serif", word:'Amiri' },
   { id:'Almarai', name:'Almarai — المراعي', css:"'Almarai','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif", word:'Almarai' },
   { id:'IBM Plex Sans Arabic', name:'IBM Plex — آي بي إم بليكس', css:"'IBM Plex Sans Arabic','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif", word:'IBM Plex Sans Arabic' },
@@ -1559,7 +1567,7 @@ let state = {
   numStyle: 'en',
   inlineDigits: 'en',
   arabicDigits: false,
-  harakatScale: 1.35,
+  harakatScale: 1, harakatNaturalV2: true,
   frameStyle: 'single',
   frameK: 1,
   frameColor: 'accent',
@@ -1605,7 +1613,10 @@ function setArabicDigits(on) {
 
 function getHarakatScale() {
   const s = Number(state.harakatScale);
-  return (s >= 1 && s <= 2.4) ? s : 1.35;
+  /* 1.35 was the old automatic default and enlarged the base letter too;
+     treat it as that default once, while an explicit later choice is kept. */
+  if (s === 1.35 && !state.harakatNaturalV2) return 1;
+  return (s >= 1 && s <= 2.4) ? s : 1;
 }
 
 function applyHarakatScaleToDoc() {
@@ -1614,7 +1625,8 @@ function applyHarakatScaleToDoc() {
 
 function stepHarakatScale(delta) {
   const cur = getHarakatScale();
-  const next = delta === 0 ? 1.35 : Math.min(2.2, Math.max(1.0, +(cur + delta).toFixed(2)));
+  state.harakatNaturalV2 = true;
+  const next = delta === 0 ? 1 : Math.min(2.2, Math.max(1.0, +(cur + delta).toFixed(2)));
   state.harakatScale = next;
   applyHarakatScaleToDoc();
   document.querySelectorAll('.hk-sz-val').forEach(el => { el.textContent = formatNum(Math.round(next * 100)) + '%'; });
@@ -1867,15 +1879,19 @@ function openPaletteModal() {
   );
 }
 
-function applyFont(id) {
+function currentPaperFontId() {
+  return ld(FONT_EXPLICIT_KEY, null) ? (ld(FONT_KEY, DEFAULT_PAPER_FONT) || DEFAULT_PAPER_FONT) : DEFAULT_PAPER_FONT;
+}
+function applyFont(id, explicit) {
   const f = FONTS.find(x => x.id === id) || FONTS[0];
-  document.documentElement.style.setProperty('--ui-font', f.css);
+  document.documentElement.style.setProperty('--ui-font', "'Cairo','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,sans-serif");
   document.documentElement.style.setProperty('--paper-font', f.css);
   sv(FONT_KEY, f.id);
+  if (explicit) sv(FONT_EXPLICIT_KEY, 1);
 }
 
 function openFontModal() {
-  const cur = ld(FONT_KEY, 'Cairo');
+  const cur = currentPaperFontId();
   modal(
     `<h3>🔤 اختر نوع الخط</h3>
      <div class="opt-list">
@@ -1892,7 +1908,7 @@ function openFontModal() {
       b.onclick = e => {
         const btn = e.target.closest('[data-fnt]');
         if (!btn) return;
-        applyFont(btn.dataset.fnt);
+        applyFont(btn.dataset.fnt, true);
         b.querySelectorAll('.opt-card').forEach(c => c.classList.toggle('on', c === btn));
         toast('تم تغيير نوع الخط');
       };
@@ -2158,7 +2174,7 @@ function buildSampleTemplate(id) {
   const d = SAMPLE_EXAMS[id] || SAMPLE_EXAMS.gen;
   const en = id === 'en';
   return {
-    subjectId:id, school: en ? 'Sample School' : 'مدرسة تجريبية', showSchool:true,
+    subjectId:id, school: 'مدرسة القبس الابتدائية للبنات', showSchool:true,
     examTitle: en ? 'Sample Exam — English' : 'امتحان تجريبي — ' + d.subject, showExamTitle:true,
     grade:d.grade, showGrade:true, subject:d.subject, showSubject:true,
     term: en ? 'First Course' : 'الكورس الأول', showTerm:true, year:'2026-2027', showYear:true,
@@ -2168,7 +2184,7 @@ function buildSampleTemplate(id) {
     showStudentLine:true, logo:'', showLogo:true, showBasmala:id!=='en', examType:'',
     hdrPos:{...HDR_POS_DEFAULT}, optionalCount:0, topNote: en ? 'Sample template — edit it freely' : 'قالب تجريبي — عدّله بحرية',
     paperLang: en ? 'en' : (id==='ku' ? 'ku' : 'ar'), numStyle: en ? 'en' : 'ar', inlineDigits:'keep', arabicDigits:false,
-    harakatScale:1.35, frameStyle:'single', frameK:1, frameColor:'accent', qDivOn:false,
+    harakatScale:1, harakatNaturalV2:true, frameStyle:'single', frameK:1, frameColor:'accent', qDivOn:false,
     qDivStyle:'solid', qDivK:1, qDivColor:'gray', qTone:'dark', margins:{...DEFAULT_MARGINS},
     onePage:false, pvScaleManual:1, splitMode:'off',
     questions: JSON.parse(JSON.stringify(d.questions)), sampleTemplateId:id
@@ -2176,10 +2192,21 @@ function buildSampleTemplate(id) {
 }
 function ensureSampleContent() {
   try {
-    if (!ld(SAMPLE_TEMPLATES_KEY, null)) {
+    const storedTemplates = ld(SAMPLE_TEMPLATES_KEY, null);
+    if (!storedTemplates) {
       const all = {};
       SUBJECTS.forEach(s => { all[s.id] = buildSampleTemplate(s.id); });
       sv(SAMPLE_TEMPLATES_KEY, all);
+    } else {
+      /* Update only the old seeded school name in sample templates;
+         a school name the user edited, and all real exams, stay untouched. */
+      let changed = false;
+      Object.values(storedTemplates).forEach(tpl => {
+        if (tpl && (tpl.school === 'مدرسة تجريبية' || tpl.school === 'Sample School')) {
+          tpl.school = 'مدرسة القبس الابتدائية للبنات'; changed = true;
+        }
+      });
+      if (changed) sv(SAMPLE_TEMPLATES_KEY, storedTemplates);
     }
     if (!ld(SAMPLE_SEED_KEY, null)) {
       const bk = ld(BANK_KEY, []);
@@ -4943,6 +4970,22 @@ function openPreview() {
     fsSel.value = k;
   };
 
+  const fitPreview = () => {
+    const body = ov.querySelector('#pBody'), wrap = ov.querySelector('#pWrap'), scaleEl = ov.querySelector('#pScale');
+    if (!body || !wrap || !scaleEl) return;
+    const cs = getComputedStyle(body);
+    const avail = Math.max(1, body.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+    const pw = 794; /* A4 at CSS 96dpi; never measure a previously scaled box */
+    scaleEl.style.transform = 'none';
+    const ph = scaleEl.offsetHeight || 1123;
+    const z = Math.min(1, avail / pw);
+    scaleEl.style.transform = `scale(${z})`;
+    wrap.dataset.scale = String(z);
+    wrap.style.width = (pw * z) + 'px';
+    wrap.style.height = (ph * z) + 'px';
+    body.scrollLeft = 0;
+    ov.style.setProperty('--hs', (26 / z).toFixed(1) + 'px');
+  };
   let fontsRerendered = false;
   const renderPages = () => {
     const pvBodyEl = ov.querySelector('#pBody');
@@ -4964,11 +5007,11 @@ function openPreview() {
       const base = buildPaperHTML(pvScale, 0, 1, state.questions.map((q, i) => ({ q, i })))
         .replace('class="a4-paper"', 'class="a4-paper pv-page pv-half-h"');
       const cut = splitCutLine ? '<div class="pv-cut"><span>✂ قص هنا</span></div>' : '';
-      wrap.innerHTML = `<div class="pv-sheet pv-sheet-h">${base}${cut}${base}</div>`;
+      wrap.innerHTML = `<div class="pv-scale" id="pScale"><div class="pv-sheet pv-sheet-h">${base}${cut}${base}</div></div>`;
       countText = onePageMode ? `${formatNum(1)} ورقة (نموذجان) — ملاءمة تلقائية ${formatNum(Math.round(pvScale * 100) + '%')}` : `${formatNum(1)} ورقة (نموذجان أفقيان)`;
     } else {
       const pages = paginatePages(pvScale);
-      wrap.innerHTML = pages.map((qs, idx) => buildPaperHTML(pvScale, idx, pages.length, qs).replace('class="a4-paper"', 'class="a4-paper pv-page"')).join('');
+      wrap.innerHTML = `<div class="pv-scale" id="pScale">${pages.map((qs, idx) => buildPaperHTML(pvScale, idx, pages.length, qs).replace('class="a4-paper"', 'class="a4-paper pv-page"')).join('')}</div>`;
       countText = onePageMode && pages.length === 1 ? `${formatNum(1)} صفحة — ملاءمة تلقائية ${formatNum(Math.round(pvScale * 100) + '%')}` : onePageMode ? `⚠️ الامتحان طويل جداً لصفحة واحدة (${formatNum(pages.length)} صفحات) — قلّل الأسئلة أو أسطر الإجابة` : pages.length === 1 ? `${formatNum(1)} صفحة` : `${formatNum(pages.length)} صفحات`;
     }
     ov.querySelector('#pInfo').textContent = countText;
@@ -4977,10 +5020,7 @@ function openPreview() {
     ov.querySelectorAll('#pSplit button').forEach(b => b.classList.toggle('on', b.dataset.sp === splitMode));
     ov.querySelector('#pCut').checked = splitCutLine;
     syncFs();
-    const avail = ov.querySelector('#pBody').clientWidth - 28;
-    const pw = wrap.firstElementChild?.offsetWidth || 794;
-    wrap.style.zoom = avail < pw ? (avail / pw).toFixed(3) : '1';
-    ov.style.setProperty('--hs', (26 / (+wrap.style.zoom || 1)).toFixed(1) + 'px');
+    fitPreview();
     reselect();
     if (pvBodyEl) { pvBodyEl.scrollTop = keepScrollTop; pvBodyEl.scrollLeft = keepScrollLeft; }
   };
@@ -5236,7 +5276,7 @@ function openPreview() {
     if (!el || !blk) return;
     const rc = el.getBoundingClientRect(), w0 = rc.width || 1, h0 = rc.height || 1;
     const sx = e.clientX, sy = e.clientY;
-    const zm = +ov.querySelector('#pWrap').style.zoom || 1, fz = pvScale || 1;
+    const zm = +ov.querySelector('#pWrap').dataset.scale || 1, fz = pvScale || 1;
     const hz = d.includes('e') ? 1 : d.includes('w') ? -1 : 0;
     const vt = d.includes('s') ? 1 : d.includes('n') ? -1 : 0;
     const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -5313,7 +5353,7 @@ function openPreview() {
     const el = ov.querySelector(selSel(selRef)) || mv;
     el.classList.add('drag');
     const sx = e.clientX, sy = e.clientY, ox0 = +blk.ox || 0, oy0 = +blk.oy || 0;
-    const zm = (+ov.querySelector('#pWrap').style.zoom || 1) * (pvScale || 1);
+    const zm = (+ov.querySelector('#pWrap').dataset.scale || 1) * (pvScale || 1);
     const onMove = ev => { blk.ox = Math.round(ox0 + (ev.clientX - sx) / zm); blk.oy = Math.round(oy0 + (ev.clientY - sy) / zm); applyShpPos(el, blk); };
     const onUp = () => { el.classList.remove('drag'); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); snap(); autoSave(); };
     window.addEventListener('pointermove', onMove);
@@ -5333,12 +5373,24 @@ function openPreview() {
     autoSave();
   });
 
+  const onPvResize = () => { if (document.body.contains(ov)) fitPreview(); };
+  window.addEventListener('resize', onPvResize);
+  window.addEventListener('orientationchange', onPvResize);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onPvResize);
+  const closePreview = () => {
+    window.removeEventListener('resize', onPvResize);
+    window.removeEventListener('orientationchange', onPvResize);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', onPvResize);
+    ov.remove();
+  };
+  ov.querySelector('#pClose').onclick = () => { if (selShp) snap(); closePreview(); };
   renderPages();
+  requestAnimationFrame(fitPreview);
 }
 
 async function exportWordDoc() {
   const m = getMargins();
-  const f = FONTS.find(x => x.id === ld(FONT_KEY, 'Cairo')) || FONTS[0];
+  const f = FONTS.find(x => x.id === currentPaperFontId()) || FONTS[0];
   const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#5A4E78';
   const dir = ['en','fr','tr'].includes(state.paperLang) ? 'ltr' : 'rtl';
   wordShapePNG = new Map();
@@ -5356,7 +5408,8 @@ async function exportWordDoc() {
   const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="${dir}">
     <head><meta charset="utf-8"><style>
       @page{size:A4;margin:${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm}
-      body{font-family:'${f.word}',Arial,sans-serif;color:#0f172a;direction:${dir}}
+      body{font-family:'${f.word}',Arial,sans-serif;color:#0f172a;direction:${dir};line-height:1.85}
+      .hk-mark{font-size:1em;line-height:inherit}
       ${wordFrameCSS(primary)}
       ${wordTone}
       .exam-header{width:100%;border-bottom:2pt solid ${primary};padding-bottom:6pt;margin-bottom:8pt;font-weight:bold}
@@ -6095,7 +6148,7 @@ window.__handleBack=function(){
 
 
 /* Forced update check */
-const APP_VERSION_CODE = 34;
+const APP_VERSION_CODE = 35;
 const UPDATE_URL = 'https://raw.githubusercontent.com/leoemad86/examy-updates/main/update.json';
 const IOS_APP_URL = 'https://leoemad86.github.io/examy-updates/';
 function showUpdateBlock(msg, apkUrl, dismissible){
@@ -6248,6 +6301,7 @@ const WHATS_NEW = {
   versionCode: APP_VERSION_CODE,
   title: '✨ ما الجديد في هذا التحديث؟',
   items: [
+    '👀 إصلاح معاينة الورقة: تظهر كاملة بعرض الشاشة دون قص جانبي، وخط الورقة صار نسخاً عربياً واضحاً والحركات بحجم طبيعي ملتصقة بالحروف',
     '✏️ تعديل مباشر من المعاينة: اضغط أي سؤال أو فرع أو معلومة ترويسة في ورقة المعاينة وعدّلها وارجع للمعاينة محدّثة',
     '🔔 إشعارات التطبيق: تنبيهات التحديثات والإعلانات من مصمم التطبيق، فعّلها من الشاشة الرئيسية',
     '🔢 أرقام عربية اختيارية لكل امتحان من معلومات الورقة، مع لوحة رموز رياضية عربية ÷ × √ ٪',
@@ -6295,7 +6349,7 @@ setTimeout(maybeShowWhatsNew, 700);
 (function init() {
   ensureSampleContent();
   applyPalette(currentPaletteId());
-  applyFont(ld(FONT_KEY, 'Cairo'));
+  applyFont(currentPaperFontId());
   const saved = ld(CUR_KEY, null);
   if (saved && saved.questions) {
     state = Object.assign({}, state, saved);
@@ -6791,7 +6845,7 @@ html.is-android-app{--status-fallback:40px}
 .pdf-capture .a4-paper.pv-page.pv-half-h{width:794px!important;height:561.5px!important;min-height:561.5px!important;max-height:561.5px!important;flex-basis:561.5px!important}
 .pdf-capture .pv-cut{display:none!important}
 /* تعديل مباشر من المعاينة: تلميح خفيف بالمعاينة فقط، لا يطبع ولا يصدّر */
-.pv-edit-hint{background:var(--primary-soft-2);color:var(--primary);border-bottom:1px solid var(--primary-border);font-size:12px;font-weight:800;text-align:center;padding:5px 8px;line-height:1.4}
+.pv-edit-hint{width:100%;max-width:100%;overflow-wrap:anywhere;background:var(--primary-soft-2);color:var(--primary);border-bottom:1px solid var(--primary-border);font-size:12px;font-weight:800;text-align:center;padding:5px 8px;line-height:1.4}
 #pv .pv-editable{cursor:pointer;outline:1.5px dashed transparent;outline-offset:2px;border-radius:4px;transition:outline-color .15s,background .15s}
 #pv .pv-editable:hover,#pv .pv-editable:active,#pv .pv-editable:focus-visible{outline-color:var(--primary);background:rgba(90,78,120,.08)}
 .pdf-capture .pv-editable{outline:none!important;background:none!important;cursor:auto!important}
