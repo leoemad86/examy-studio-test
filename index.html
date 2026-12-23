@@ -1,18 +1,18 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Examy Studio — نسخة اختبار 47</title>
+<title>Examy Studio — نسخة اختبار 48</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#5A4E78">
 <style>body{font-family:sans-serif;background:#F7F6FA;color:#453B5E;text-align:center;padding:80px 24px}h2{margin:0 0 10px}</style>
-</head><body><h2>Examy Studio</h2><p id="m">⏳ جاري تحميل نسخة الاختبار 47...</p>
+</head><body><h2>Examy Studio</h2><p id="m">⏳ جاري تحميل نسخة الاختبار 48...</p>
 <script>
 (async function(){
  try{
-  var parts=["app47-1.txt", "app47-2.txt", "app47-3.txt", "app47-4.txt", "app47-5.txt", "app47-6.txt", "app47-7.txt"];
+  var parts=[""app48-1.txt", "app48-2.txt", "app48-3.txt", "app48-4.txt", "app48-5.txt", "app48-6.txt", "app48-7.txt""];
   var b64='';
   for(var i=0;i<parts.length;i++){
-   document.getElementById('m').textContent='⏳ تحميل نسخة الاختبار 47 ('+(i+1)+'/'+parts.length+')...';
-   var r=await fetch(parts[i]+'?v=47'); if(!r.ok)throw new Error(r.status);
+   document.getElementById('m').textContent='⏳ تحميل نسخة الاختبار 48 ('+(i+1)+'/'+parts.length+')...';
+   var r=await fetch(parts[i]+'?v=48'); if(!r.ok)throw new Error(r.status);
    b64+=await r.text();
   }
   var bin=atob(b64),bytes=new Uint8Array(bin.length);

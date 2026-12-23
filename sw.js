@@ -1,7 +1,7 @@
 /* Examy Studio — service worker: instant launch from cache, background update.
    Never touches localStorage: user exams/bank live there and must survive every update. */
-const CACHE='examy-studio-test-47';
-const CORE=['./','index.html','manifest.webmanifest','app47-1.txt','app47-2.txt','app47-3.txt','app47-4.txt','app47-5.txt','app47-6.txt','app47-7.txt','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
+const CACHE='examy-studio-test-48';
+const CORE=['./','index.html','manifest.webmanifest','app48-1.txt','app48-2.txt','app48-3.txt','app48-4.txt','app48-5.txt','app48-6.txt','app48-7.txt','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{
   /* Tolerate a single missing asset: a failed addAll would block the update forever
      and leave a stale/mixed cache serving a blank page. */
