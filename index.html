@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Examy Studio — نسخة اختبار 48</title>
+<title>Examy Studio — نسخة اختبار 56</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#5A4E78">
 <style>body{font-family:sans-serif;background:#F7F6FA;color:#453B5E;text-align:center;padding:80px 24px}h2{margin:0 0 10px}button{background:#5A4E78;color:#fff;border:0;border-radius:12px;padding:12px 26px;font-size:16px;font-weight:800}</style>
-</head><body><h2>Examy Studio</h2><p id="m">⏳ جاري تحميل نسخة الاختبار 48...</p>
+</head><body><h2>Examy Studio</h2><p id="m">⏳ جاري تحميل نسخة الاختبار 56...</p>
 <script>
 (async function(){
  var msg=document.getElementById('m');
@@ -25,15 +25,15 @@
     await Promise.allSettled(keys.map(function(k){return caches.delete(k);}));
    })(),3000);
   }
-  var parts=["app48-1.txt","app48-2.txt","app48-3.txt","app48-4.txt","app48-5.txt","app48-6.txt","app48-7.txt"];
+  var parts=["app56-1.txt","app56-2.txt","app56-3.txt","app56-4.txt","app56-5.txt","app56-6.txt","app56-7.txt"];
   var stamp=Date.now();
   var b64='';
   for(var i=0;i<parts.length;i++){
-   msg.textContent='⏳ تحميل نسخة الاختبار 48 ('+(i+1)+'/'+parts.length+')...';
+   msg.textContent='⏳ تحميل نسخة الاختبار 56 ('+(i+1)+'/'+parts.length+')...';
    var text=null,lastErr=null;
    for(var attempt=0;attempt<2&&text===null;attempt++){
     try{
-     var r=await fetch(parts[i]+'?v=48&ts='+stamp+'-'+attempt,{cache:'no-store'});
+     var r=await fetch(parts[i]+'?v=56&ts='+stamp+'-'+attempt,{cache:'no-store'});
      if(!r.ok)throw new Error('HTTP '+r.status);
      text=await r.text();
     }catch(e){lastErr=e;}
@@ -41,14 +41,14 @@
    if(text===null)throw lastErr||new Error('fetch failed');
    b64+=text;
   }
-  msg.textContent='⏳ تجهيز نسخة الاختبار 48...';
+  msg.textContent='⏳ تجهيز نسخة الاختبار 56...';
   var bin=atob(b64),bytes=new Uint8Array(bin.length);
   for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
   var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   var html=await new Response(stream).text();
   document.open();document.write(html);document.close();
  }catch(e){
-  msg.innerHTML='تعذّر تحميل نسخة الاختبار 48. تأكد من الإنترنت ثم حاول مرة أخرى.<br><br><button onclick="location.reload()">إعادة المحاولة</button>';
+  msg.innerHTML='تعذّر تحميل نسخة الاختبار 56. تأكد من الإنترنت ثم حاول مرة أخرى.<br><br><button onclick="location.reload()">إعادة المحاولة</button>';
  }
 })();
 </script></body></html>
