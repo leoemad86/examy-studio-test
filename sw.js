@@ -1,19 +1,19 @@
-/* Examy Studio TEST page service worker (version 59 loader fix).
+/* Examy Studio TEST page service worker (version 60 loader fix).
    Deliberately benign: the test loader unregisters service workers and
    clears caches, and this worker must never serve a stale loader or
-   intercept the app59 parts. It caches nothing.
+   intercept the app60 parts. It caches nothing.
    Never touches localStorage: user exams/bank live there. */
 self.addEventListener('install',e=>{
   e.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate',e=>{
-  /* Clear every cache left by older test versions (37/47/48/59). */
+  /* Clear every cache left by older test versions (37/47/48/60). */
   e.waitUntil(caches.keys()
     .then(keys=>Promise.allSettled(keys.map(k=>caches.delete(k))))
     .then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch',e=>{
-  /* Never intercept: app59-*.txt parts, the loader/navigation, or anything
+  /* Never intercept: app60-*.txt parts, the loader/navigation, or anything
      else on this test page. Returning without respondWith lets the
      browser fetch straight from the network (loader uses cache:no-store
      plus a unique query parameter). */
