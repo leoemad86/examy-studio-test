@@ -97,6 +97,15 @@ body.setup #topbar,body.setup #fab,body.setup #drawer{display:none}
 .setupWrap{max-width:560px;margin:0 auto;padding-top:calc(var(--safeT) + 6px)}
 .setupLogo{width:76px;height:76px;margin:6px auto 10px;border-radius:20px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden}
 .setupLogo img{width:100%;height:100%;object-fit:cover}
+.fmtbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:8px}
+.fmtbar button{min-width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:15px;padding:0 9px}
+.fmtbar button.act{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-color:transparent}
+.fmtbar select,.fmtbar input{width:auto;margin:0;padding:8px;font-size:13px}
+.fmtbar label{font-size:11px}
+.letterEd{min-height:170px;border:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--inp);color:var(--tx);padding:14px;margin:0 0 10px;outline:none}
+.letterEd:focus{border-color:var(--blue)}
+.letterEd table{border-collapse:collapse;width:100%;min-width:0;margin:10px 0}
+.letterEd td,.letterEd th{border:1px solid var(--line);padding:7px;text-align:center}
 @page{size:A4;margin:12mm}
 </style></head><body>
 <header id="topbar">
@@ -129,12 +138,12 @@ const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء",
 const PERIODS=[["f1","الفصل الأول"],["mid","نصف السنة"],["f2","الفصل الثاني"],["final","نهاية السنة"]];
 const periodName=p=>(PERIODS.find(x=>x[0]===p)||[])[1]||p;
 const KEY="ajase_school_v1";
-const VERSION="0.7-test";
+const VERSION="0.8-test";
 function defaults(){return{
  settings:{school:"مدرسة القبس الابتدائية للبنات",directorate:"المديرية العامة لتربية البصرة",gov:"البصرة",stage:"ابتدائية",year:"2026-2027",manager:"",phone:"",address:"",logo:"",stamp:"",days:DAYS.slice(),start:"08:00",lessonDur:45,breakDur:10,lessonsPerDay:6,lang:"ar",theme:"dark",terms:"فصلان دراسيان",setupDone:false,letterDesign:{enabled:false,mode:"parts",header:"",footer:"",full:"",headerH:38,footerH:16,top:44,bottom:24}},
  sections:[],subjects:[],staff:[],students:[],att:{},staffAtt:{},alloc:[],
  schedule:{approved:false,grid:{},saved:[]},monitors:{},grades:[],examSched:[],halls:{},papers:[],bank:[],
- letters:[],records:{},designs:[],sub:{start:Date.now(),plan:"",until:0,payments:[],lic:"",licId:"",dev:"",lastOk:0,revoked:false,attempts:[],seal:""},activity:[],autoBackups:[],users:[],links:{},control:{},examMon:{}
+ letters:[],records:{},designs:[],sub:{start:Date.now(),plan:"",until:0,payments:[],lic:"",licId:"",dev:"",lastOk:0,revoked:false,attempts:[],seal:""},activity:[],autoBackups:[],users:[],links:{},control:{},examMon:{},notifRead:[],notifDismissed:[]
 }}
 const STAGES=["ابتدائية","متوسطة","إعدادية","ثانوية"];
 function stageGrades(stage){return {"ابتدائية":[1,2,3,4,5,6],"متوسطة":[7,8,9],"إعدادية":[10,11,12],"ثانوية":[7,8,9,10,11,12]}[stage]||[1,2,3,4,5,6]}
@@ -248,7 +257,7 @@ const TITLES={};NAV.forEach(g=>g[1].forEach(i=>TITLES[i[0]]=i[1]));
 let cur="home",curSub="",historyStack=[];
 const UI={};
 function t(key,ar){return D.settings.lang==="ku"&&KU[key]?KU[key]:ar}
-function go(sec,sub){if(sec!==cur)historyStack.push(cur);cur=sec;curSub=sub||"";closeDrawer();$("notif").classList.remove("on");render();window.scrollTo(0,0)}
+function go(sec,sub){if(sec!==cur)historyStack.push(cur);cur=sec;curSub=sub||"";closeDrawer();render();window.scrollTo(0,0)}
 function goBack(){const p=historyStack.pop()||"home";cur=p;curSub="";render();window.scrollTo(0,0)}
 
 /* ===== حماية الاشتراك: ترخيص موقّع + بصمة جهاز + ختم سلامة ===== */
@@ -332,7 +341,7 @@ function renderChrome(){
  $("tbSec").textContent=t(cur,TITLES[cur]||"")+" • نسخة "+VERSION;
  $("backBtn").style.display=cur==="home"?"none":"flex";
  const sl=subLeft();const chip=$("subChip");chip.textContent=sl.txt;chip.className="chip"+(sl.ok?" ok":"");
- const al=alerts();const bb=$("bellBadge");bb.style.display=al.length?"flex":"none";bb.textContent=al.length;
+ const al=alerts().filter(a=>!(D.notifDismissed||[]).includes(notifKey(a)));const unread=al.filter(a=>!(D.notifRead||[]).includes(notifKey(a))).length;const bb=$("bellBadge");bb.style.display=unread?"flex":"none";bb.textContent=unread;
  const st=D.settings;
  $("drawer").innerHTML='<div class="dhead"><div class="logo">'+(st.logo?'<img src="'+st.logo+'">':"🏫")+'</div><h2>إدارة المدارس</h2><div class="sch">'+esc(st.school)+'</div></div>'+
   NAV.map(g=>(g[0]?'<div class="dgroup">'+esc(g[0])+"</div>":"")+g[1].map(i=>
@@ -341,13 +350,26 @@ function renderChrome(){
 }
 function toggleDrawer(){$("drawer").classList.toggle("open");$("scrim").classList.toggle("on",$("drawer").classList.contains("open"))}
 function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("on")}
+function notifKey(a){let h=0;const t=String(a);for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return "n"+h.toString(36)}
+function visibleAlerts(){return alerts().filter(a=>!(D.notifDismissed||[]).includes(notifKey(a)))}
+function renderNotif(){const n=$("notif");const al=visibleAlerts();const read=D.notifRead||[];
+ n.innerHTML="<div class='row'><h3 style='margin:0'>🔔 الإشعارات</h3><span class='sp'></span>"+
+ (al.length?"<button class='btn ghost sm' onclick='clearNotifs()'>مسح الكل</button>":"")+
+ "<button class='xbtn' onclick='closeNotif()' aria-label='إغلاق'>×</button></div>"+
+ "<div class='mut' style='margin:6px 0'>الضغط على الإشعار يجعله مقروءاً ولا يحذفه؛ الحذف بزر × فقط.</div>"+
+ (al.length?al.map(a=>{const k=notifKey(a),isRead=read.includes(k);
+  return "<div class='row' style='padding:9px 0;border-bottom:1px solid var(--line);opacity:"+(isRead?".55":"1")+"'>"+
+  "<button class='small' style='flex:1;text-align:right;background:none;border:0;color:var(--tx);cursor:pointer;padding:0' onclick=\"markNotifRead('"+k+"')\">"+(isRead?"✓ ":"● ")+esc(a)+"</button>"+
+  "<button class='xbtn' title='حذف الإشعار' onclick=\"dismissNotif('"+k+"')\">×</button></div>"}).join("")
+  :"<div class='mut'>لا تنبيهات</div>")+
+ "<h3 style='margin:14px 0 6px' class='gold'>آخر النشاطات</h3>"+
+ (D.activity.slice(0,8).map(a=>"<div class='small' style='padding:6px 0;border-bottom:1px solid var(--line)'>"+esc(a.t)+"<div class='mut'>"+new Date(a.at).toLocaleString("ar-IQ")+"</div></div>").join("")||"<div class='mut'>لا نشاطات بعد</div>")}
+function markNotifRead(k){D.notifRead=D.notifRead||[];if(!D.notifRead.includes(k))D.notifRead.push(k);save();renderChrome();renderNotif()}
+function dismissNotif(k){D.notifDismissed=D.notifDismissed||[];if(!D.notifDismissed.includes(k))D.notifDismissed.push(k);save();renderChrome();renderNotif()}
+function clearNotifs(){D.notifDismissed=D.notifDismissed||[];visibleAlerts().forEach(a=>{const k=notifKey(a);if(!D.notifDismissed.includes(k))D.notifDismissed.push(k)});save();renderChrome();renderNotif();toast("مُسحت الإشعارات ✓")}
+function closeNotif(){$("notif").classList.remove("on")}
 function toggleNotif(){const n=$("notif");const open=!n.classList.contains("on");
- if(open){const al=alerts();
-  n.innerHTML="<h3 style='margin:0 0 10px'>🔔 الإشعارات</h3>"+
-   (al.length?al.map(a=>'<div class="small" style="padding:8px 0;border-bottom:1px solid var(--line)">'+esc(a)+"</div>").join(""):'<div class="mut">لا تنبيهات</div>')+
-   "<h3 style='margin:14px 0 6px' class='gold'>آخر النشاطات</h3>"+
-   (D.activity.slice(0,8).map(a=>'<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line)">'+esc(a.t)+'<div class="mut">'+new Date(a.at).toLocaleString("ar-IQ")+"</div></div>").join("")||'<div class="mut">لا نشاطات بعد</div>')}
- n.classList.toggle("on",open)}
+ if(open)renderNotif();n.classList.toggle("on",open)}
 /* ===== المساعد الذكي ===== */
 const AQS=["كم عدد الطلاب؟","كم عدد الكادر والشعب؟","من غائب اليوم؟","كيف أضيف طالباً؟","كيف أولّد الجدول؟","كيف آخذ نسخة احتياطية؟","ما حالة الاشتراك؟"];
 function toggleAssist(){const a=$("assist");const open=!a.classList.contains("on");
@@ -372,7 +394,7 @@ function render(){const v=$("view");
  if(_locked()&&!["home","sub","settings"].includes(cur)){
   v.innerHTML=head("🔒 الاشتراك")+'<div class="card" style="text-align:center;padding:34px 18px"><div style="font-size:44px">🔒</div><h3>انتهت الفترة المجانية أو الاشتراك</h3><div class="mut" style="line-height:2">بياناتك محفوظة كما هي ولا تُحذف.<br>فعّل رمز الاشتراك لمتابعة استعمال كل الأقسام.</div><button class="btn green" style="margin-top:14px" onclick="go(\'sub\')">الذهاب إلى الاشتراك</button></div>';
   return}
- const fn=VIEWS[cur]||VIEWS.home;v.innerHTML=fn();if(AFTER[cur])AFTER[cur]()}
+ const fn=VIEWS[cur]||VIEWS.home;v.innerHTML=fn();if(AFTER[cur])AFTER[cur]();if(typeof applyLetterEdStyle==="function")applyLetterEdStyle()}
 let setupLogo="";
 function setupView(){const st=D.settings;
  return '<div class="setupWrap"><div class="welcome" style="text-align:center"><div class="setupLogo" id="suLogoBox">'+(setupLogo?'<img src="'+setupLogo+'">':"🎓")+'</div><h2>إدارة مدرستي Ajase</h2><p>أهلاً بك! عرّف مدرستك مرة واحدة، وبعدها يفتح التطبيق مباشرة على الرئيسية. بياناتك تبقى على جهازك.</p></div>'+
@@ -1078,8 +1100,75 @@ const LETTER_TPLS=[
 ["تأييد كادر","نؤيد بأن (الاسم) من منتسبي مدرستنا ويعمل بصفة (الصفة) وما زال مستمراً بالخدمة."],
 ["إحالة","نحيل إليكم (الموضوع) لاتخاذ ما يلزم بشأنه، مع المرفقات."],
 ["رد على كتاب","إشارة إلى كتابكم المرقم (الرقم) في (التاريخ)، نود إعلامكم بما يأتي:\n\n(نص الرد)"]];
-function curLetter(){if(!UI.letter)UI.letter={tpl:"كتاب رسمي عام",dir:"out",to:"",subject:"",num:"",date:today(),body:LETTER_TPLS[0][1],attach:"",cc:"",manager:D.settings.manager||"",table:"",stamp:true,headColor:"#1d4ed8",watermark:true,wmOpacity:8,frame:true,font:"Tahoma"};
+function curLetter(){if(!UI.letter)UI.letter={tpl:"كتاب رسمي عام",dir:"out",to:"",subject:"",num:"",date:today(),body:LETTER_TPLS[0][1],attach:"",cc:"",manager:D.settings.manager||"",table:"",stamp:true,headColor:"#1d4ed8",watermark:true,wmOpacity:8,frame:true,font:"Tahoma",bodyHtml:"",fmt:{size:16,line:2,para:8,align:"justify",last:"right",color:"#111111",kashida:2}};
  return UI.letter}
+
+const LETTER_FONTS=["Tahoma","Arial","Georgia","Traditional Arabic","Simplified Arabic","Amiri","Times New Roman"];
+function letterFmt(l){l.fmt=Object.assign({size:16,line:2,para:8,align:"justify",last:"right",color:"#111111",kashida:2},l.fmt||{});return l.fmt}
+function sanitizeLetterHtml(html){const t=document.createElement("template");t.innerHTML=String(html||"");
+ const ok={B:1,STRONG:1,I:1,EM:1,U:1,BR:1,P:1,DIV:1,SPAN:1,UL:1,OL:1,LI:1,TABLE:1,TBODY:1,THEAD:1,TR:1,TD:1,TH:1,FONT:1};
+ const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3)return;if(c.nodeType!==1){c.remove();return}
+   if(!ok[c.tagName]){c.replaceWith(...c.childNodes);return}
+   [...c.attributes].forEach(a=>{const keep=(a.name==="style")||(c.tagName==="FONT"&&(a.name==="color"||a.name==="face"));
+     if(!keep)c.removeAttribute(a.name)});
+   if(c.getAttribute("style")){const st=c.getAttribute("style").split(";").filter(x=>/^\s*(font-size|color|text-align|font-weight|font-style|text-decoration|font-family|line-height|margin-bottom)\s*:/i.test(x)&&!/url|expression/i.test(x)).join(";");
+     st?c.setAttribute("style",st):c.removeAttribute("style")}
+   if(c.tagName==="TABLE")c.setAttribute("style","width:100%;border-collapse:collapse;margin:12px 0");
+   if(c.tagName==="TD"||c.tagName==="TH")c.setAttribute("style","border:1px solid #666;padding:7px;text-align:center");
+   walk(c)})};
+ walk(t.content);return t.innerHTML}
+function letterBodyHTML(l){const f=letterFmt(l);const cqw=(+f.size*0.175).toFixed(3);
+ const inner=l.bodyHtml?sanitizeLetterHtml(l.bodyHtml):esc(l.body||"").replace(/\n/g,"<br>");
+ return '<div style="font-family:'+esc(l.font||"Tahoma")+';font-size:'+(+f.size)+'pt;font-size:'+cqw+'cqw;line-height:'+(+f.line)+';text-align:'+f.align+';text-align-last:'+f.last+';color:'+esc(f.color)+'">'+inner+"</div>"}
+function syncLetterPreview(){const el=$("letterPreview");if(el)el.innerHTML=letterHTML(curLetter())}
+function syncLetterEd(){const ed=$("letterBodyEd");if(!ed)return;const l=curLetter();
+ l.bodyHtml=sanitizeLetterHtml(ed.innerHTML);l.body=ed.innerText.replace(/\u00a0/g," ");syncLetterPreview()}
+function fmtCmd(cmd,val){const ed=$("letterBodyEd");if(!ed)return;ed.focus();
+ try{document.execCommand("styleWithCSS",false,true)}catch(e){}
+ document.execCommand(cmd,false,val||null);syncLetterEd()}
+function fmtSet(k,v){const l=curLetter();letterFmt(l)[k]=v;applyLetterEdStyle();syncLetterPreview()}
+function applyLetterEdStyle(){const ed=$("letterBodyEd");if(!ed)return;const l=curLetter(),f=letterFmt(l);
+ ed.style.fontFamily=l.font||"Tahoma";ed.style.fontSize=(+f.size+2)+"px";ed.style.lineHeight=f.line;
+ ed.style.textAlign=f.align;ed.style.textAlignLast=f.last;
+ ed.querySelectorAll("p,div").forEach(x=>x.style.marginBottom=(+f.para)+"px")}
+const KASHIDA_NO="اأإآدذرزوؤةىءؤإأآٱٰ";
+function kashidaText(t,level){const rep="ـ".repeat([2,4,8][Math.min(2,Math.max(0,(+level||2)-1))]||4);
+ return t.replace(/[\u0621-\u064A]+/g,w=>{if(w.length<4)return w;
+  let best=-1;for(let i=1;i<w.length-1;i++){const c=w[i],n=w[i+1];
+   if(!KASHIDA_NO.includes(c)&&!(c==="ل"&&"اأإآ".includes(n))){best=i;if("بتثنيشصضطظعغفقكلمه".includes(c))break}}
+  return best<0?w:w.slice(0,best+1)+rep+w.slice(best+1)})}
+function applyKashida(remove){const ed=$("letterBodyEd");if(!ed)return;const l=curLetter(),f=letterFmt(l);
+ const sel=window.getSelection();let nodes=[];
+ const walker=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);
+ let nd;while(nd=walker.nextNode()){if(sel&&!sel.isCollapsed&&sel.rangeCount&&sel.getRangeAt(0).intersectsNode(nd))nodes.push(nd)}
+ if(!nodes.length){nodes=[];const w2=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);while(nd=w2.nextNode())nodes.push(nd)}
+ nodes.forEach(n=>{n.nodeValue=remove?n.nodeValue.replace(/ـ+/g,""):kashidaText(n.nodeValue.replace(/ـ+/g,""),f.kashida)});
+ syncLetterEd();toast(remove?"أُزيلت الكشيدة ✓":"مُطّت السطور بالكشيدة ✓")}
+function insertLetterTable(){const ed=$("letterBodyEd");if(!ed)return;ed.focus();
+ const html='<table><tbody><tr><th>ت</th><th>الاسم</th><th>الملاحظات</th></tr><tr><td>١</td><td></td><td></td></tr><tr><td>٢</td><td></td><td></td></tr></tbody></table><p><br></p>';
+ document.execCommand("insertHTML",false,html);syncLetterEd()}
+function letterToolbar(l){const f=letterFmt(l);
+ const sel=(label,cur,opts,on)=>'<label>'+label+'</label><select onchange="'+on+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(cur)===String(o[0])?" selected":"")+">"+o[1]+"</option>").join("")+"</select>";
+ const btn=(t,title,fn,cls)=>'<button type="button" title="'+title+'" class="'+(cls||"")+'" onmousedown="event.preventDefault()" onclick="'+fn+'">'+t+"</button>";
+ return '<div class="fmtbar" id="letterFmtBar">'
+ +sel("الخط",l.font,LETTER_FONTS.map(x=>[x,x]),"UI.letter.font=this.value;applyLetterEdStyle();syncLetterPreview()")
+ +btn("−","تصغير الخط","fmtSet('size',Math.max(11,(+letterFmt(curLetter()).size)-1));render()")
+ +sel("الحجم",f.size,[12,14,15,16,17,18,20,22,24,28].map(x=>[x,x]),"fmtSet('size',+this.value)")
+ +btn("+","تكبير الخط","fmtSet('size',Math.min(32,(+letterFmt(curLetter()).size)+1));render()")
+ +btn("<b>B</b>","عريض","fmtCmd('bold')")+btn("<i>I</i>","مائل","fmtCmd('italic')")+btn("<u>U</u>","تسطير","fmtCmd('underline')")
+ +btn("⇤","يمين","fmtSet('align','right');render()")+btn("⇔","وسط","fmtSet('align','center');render()")
+ +btn("⇥","يسار","fmtSet('align','left');render()")+btn("☰","ضبط السطور","fmtSet('align','justify');render()",f.align==="justify"?"act":"")
+ +sel("آخر سطر",f.last,[["right","يمين"],["center","وسط"],["justify","مضبوط"],["left","يسار"]],"fmtSet('last',this.value)")
+ +sel("تباعد الأسطر",f.line,[[1.5,"١٫٥"],[1.8,"١٫٨"],[2,"٢"],[2.3,"٢٫٣"],[2.6,"٢٫٦"]],"fmtSet('line',+this.value)")
+ +sel("تباعد الفقرات",f.para,[[0,"٠"],[6,"٦"],[10,"١٠"],[16,"١٦"],[24,"٢٤"]],"fmtSet('para',+this.value)")
+ +'<label>لون النص</label><input type="color" value="'+esc(f.color)+'" onchange="fmtSet(\'color\',this.value)">'
+ +btn("• قائمة","قائمة نقطية","fmtCmd('insertUnorderedList')")+btn("١. قائمة","قائمة مرقمة","fmtCmd('insertOrderedList')")
+ +btn("▦ جدول","إدراج جدول","insertLetterTable()")
+ +sel("مط الكشيدة",f.kashida,[[1,"خفيف"],[2,"متوسط"],[4,"كثير"]],"fmtSet('kashida',+this.value)")
+ +btn("مـــط السطر","مط الحروف المتصلة بالكشيدة","applyKashida(false)")
+ +btn("إزالة الكشيدة","إزالة التطويل","applyKashida(true)")
+ +"</div>"}
+
 function letterTableHTML(txt){const rows=String(txt||"").split(/\n/).map(r=>r.trim()).filter(Boolean).map(r=>r.split(/\t|\|/).map(c=>c.trim()));
  if(!rows.length)return "";
  return '<table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:14pt;font-size:2.5cqw">'+rows.map((r,i)=>"<tr>"+r.map(c=>i===0?'<th style="border:1px solid #666;background:#e5e7eb;padding:7px;text-align:center">'+esc(c)+"</th>":'<td style="border:1px solid #666;padding:7px;text-align:center">'+esc(c)+"</td>").join("")+"</tr>").join("")+"</table>"}
@@ -1089,7 +1178,7 @@ function letterHTML(l){const st=D.settings;const ld=letterDesign();
  (l.stamp?(st.stamp?'<br><img src="'+st.stamp+'" style="width:92px;height:92px;object-fit:contain;opacity:.88">':'<div style="width:92px;height:92px;border:3px double '+esc(l.headColor||"#1d4ed8")+';border-radius:50%;margin:6px auto 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:'+esc(l.headColor||"#1d4ed8")+';padding:8px">'+esc(st.school)+"</div>"):"")+"</div></div>";
  const content='<div style="display:flex;justify-content:flex-end;gap:26px;font-size:13pt;font-size:2.5cqw"><span>العدد: '+esc(l.num||"—")+'</span><span>التاريخ: '+esc(l.date)+"</span></div>"+
  '<div style="margin:16px 0;text-align:center"><b>إلى / '+esc(l.to||"—")+'</b><br><b style="text-decoration:underline">الموضوع / '+esc(l.subject||l.tpl)+"</b></div>"+
- '<div style="white-space:pre-wrap;line-height:1.95">'+esc(l.body)+"</div>"+letterTableHTML(l.table)+
+ letterBodyHTML(l)+letterTableHTML(l.table)+
  (l.attach?'<div style="margin-top:10px">المرفقات: '+esc(l.attach)+"</div>":"")+sign;
  if(ld.enabled&&(ld.full||ld.header||ld.footer)){
   const topPct=(+ld.top||44)/210*100,botPct=(+ld.bottom||24)/210*100;
@@ -1100,13 +1189,13 @@ function letterHTML(l){const st=D.settings;const ld=letterDesign();
   '<div style="position:relative;box-sizing:border-box;min-height:141.4cqw;font-size:14pt;font-size:2.45cqw;line-height:1.95;padding:'+topPct+'% 8.5% '+botPct+'%">'+content+"</div></div>"}
 
  const wm=l.watermark?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><span style="font-size:64px;font-weight:800;color:#1d4ed8;opacity:'+((+l.wmOpacity||8)/100)+';transform:rotate(-24deg)">'+esc(st.school)+"</span></div>":"";
- return '<div style="position:relative;padding:28px 30px;font-family:'+esc(l.font||"Tahoma")+';'+(l.frame?"border:2px solid "+esc(l.headColor)+";border-radius:8px":"")+'">'+wm+
+ return '<div style="position:relative;container-type:inline-size;padding:28px 30px;font-family:'+esc(l.font||"Tahoma")+';'+(l.frame?"border:2px solid "+esc(l.headColor)+";border-radius:8px":"")+'">'+wm+
  '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid '+esc(l.headColor)+';padding-bottom:10px">'+
  '<div><b>جمهورية العراق</b><br>وزارة التربية<br>'+esc(st.directorate)+"<br><b>"+esc(st.school)+"</b></div>"+
  (st.logo?'<img src="'+st.logo+'" style="width:64px;height:64px;object-fit:contain">':"")+
  '<div style="text-align:left">العدد: '+esc(l.num||"—")+"<br>التاريخ: "+esc(l.date)+"</div></div>"+
  '<div style="margin:16px 0"><b>إلى / '+esc(l.to||"—")+"</b><br><b>الموضوع / "+esc(l.subject||l.tpl)+"</b></div>"+
- '<div style="white-space:pre-wrap;line-height:2.1;min-height:220px">'+esc(l.body)+"</div>"+letterTableHTML(l.table)+
+ '<div style="min-height:220px">'+letterBodyHTML(l)+"</div>"+letterTableHTML(l.table)+
  (l.attach?'<div style="margin-top:10px">المرفقات: '+esc(l.attach)+"</div>":"")+
  '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px"><div>'+(l.cc?"نسخة منه إلى: "+esc(l.cc):"")+'</div>'+
  '<div style="text-align:center;position:relative">مدير المدرسة<br><b>'+esc(l.manager||st.manager||"")+"</b>"+
@@ -1135,20 +1224,21 @@ VIEWS.letters=function(){const tab=UI.letTab||"create";const l=curLetter();
    '<div class="f2"><div><label>نوع الكتاب</label><select onchange="UI.letter.dir=this.value;render()"><option value="out"'+(l.dir==="out"?" selected":"")+'>صادر</option><option value="in"'+(l.dir==="in"?" selected":"")+'>وارد</option></select></div>'+
    inp("to","الجهة (إلى / من)")+inp("subject","الموضوع")+inp("num","الرقم")+inp("date","التاريخ","date")+
    inp("attach","المرفقات")+inp("cc","نسخة منه إلى")+inp("manager","المدير / التوقيع")+"</div>"+
-   '<label>متن الكتاب</label><textarea rows="7" onchange="UI.letter.body=this.value;render()">'+esc(l.body)+"</textarea>"+
+   '<label>متن الكتاب — تنسيق السطور والكشيدة وحجم الخط</label>'+letterToolbar(l)+
+   '<div id="letterBodyEd" class="letterEd" contenteditable="true" dir="rtl" oninput="syncLetterEd()" onblur="syncLetterEd()">'+(l.bodyHtml?sanitizeLetterHtml(l.bodyHtml):esc(l.body).replace(/\n/g,"<br>"))+"</div>"+
    '<label>جدول مرفق (اختياري — كل سطر صف، وافصل الخلايا بـ | ، والسطر الأول عناوين)</label><textarea rows="4" placeholder="ت | الاسم | التولد | المرحلة" onchange="UI.letter.table=this.value;render()">'+esc(l.table||"")+"</textarea>"+
    '<h3 class="gold" style="margin-top:8px">شكل الورقة والعلامة المائية</h3><div class="f2">'+
    '<div><label>لون الترويسة</label><input type="color" value="'+esc(l.headColor)+'" onchange="UI.letter.headColor=this.value;render()"></div>'+
    '<div><label>شفافية العلامة المائية %</label><input type="number" value="'+l.wmOpacity+'" onchange="UI.letter.wmOpacity=this.value;render()"></div>'+
-   '<div><label>الخط</label><select onchange="UI.letter.font=this.value;render()">'+["Tahoma","Arial","Georgia"].map(f=>'<option'+(l.font===f?" selected":"")+">"+f+"</option>").join("")+"</select></div></div>"+
+   '<div><label>الخط</label><select onchange="UI.letter.font=this.value;render()">'+LETTER_FONTS.map(f=>'<option'+(l.font===f?" selected":"")+">"+f+"</option>").join("")+"</select></div></div>"+
    '<div class="row"><label style="display:flex;gap:7px;align-items:center"><input type="checkbox" style="width:auto;margin:0" '+(l.stamp?"checked":"")+' onchange="UI.letter.stamp=this.checked;render()"> الختم الدائري</label>'+
    '<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" style="width:auto;margin:0" '+(l.watermark?"checked":"")+' onchange="UI.letter.watermark=this.checked;render()"> علامة مائية</label>'+
    '<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" style="width:auto;margin:0" '+(l.frame?"checked":"")+' onchange="UI.letter.frame=this.checked;render()"> إطار الورقة</label></div>'+
    '<div class="row" style="margin-top:12px"><button class="btn green" onclick="saveLetter()">💾 حفظ في '+(l.dir==="in"?"الوارد":"الصادر")+'</button><button class="btn pur" onclick="printLetter()">🖨️ طباعة / PDF</button><button class="btn teal" onclick="wordLetter()">📄 Word</button></div></div>'+
-   letterDesignCard()+'<div class="card"><h3 class="gold">معاينة A4</h3><div class="paper" style="padding:0;overflow:hidden">'+letterHTML(l)+"</div></div>";
+   letterDesignCard()+'<div class="card"><h3 class="gold">معاينة A4</h3><div class="paper" id="letterPreview" style="padding:0;overflow:hidden">'+letterHTML(l)+"</div></div>";
  }
  return head("✉️ الكتب الإدارية")+'<div class="tabs">'+tabs.map(t=>'<button class="'+(tab===t[0]?"act":"")+'" onclick="UI.letTab=\''+t[0]+'\';render()">'+t[1]+"</button>").join("")+"</div>"+body};
-function useLetterTpl(i){const l=curLetter();l.tpl=LETTER_TPLS[i][0];l.body=LETTER_TPLS[i][1];
+function useLetterTpl(i){const l=curLetter();l.tpl=LETTER_TPLS[i][0];l.body=LETTER_TPLS[i][1];l.bodyHtml="";
  if(!l.subject)l.subject=LETTER_TPLS[i][0];UI.letTab="create";render();toast("طُبّق قالب: "+l.tpl)}
 function saveLetter(){const l=curLetter();
  D.letters.unshift(Object.assign({id:uid(),status:"قيد المتابعة"},JSON.parse(JSON.stringify(l))));
