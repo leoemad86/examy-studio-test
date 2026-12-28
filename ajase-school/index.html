@@ -26,7 +26,6 @@ body.light #topbar{background:#ffffffee}
 .dhead .logo img{width:100%;height:100%;object-fit:cover}
 .dhead h2{margin:8px 0 2px;font-size:19px}
 .dhead .sch{color:var(--mut);font-size:12px}
-.dhead .sadaqa{color:var(--gold);font-size:11px;margin-top:7px;line-height:1.7}
 .dgroup{color:var(--gold);font-size:12px;font-weight:800;margin:14px 6px 6px}
 .ditem{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:transparent;border:0;color:#e8eeff;padding:9px 8px;border-radius:12px;font-size:14px}
 .ditem .ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff}
@@ -130,12 +129,12 @@ const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء",
 const PERIODS=[["f1","الفصل الأول"],["mid","نصف السنة"],["f2","الفصل الثاني"],["final","نهاية السنة"]];
 const periodName=p=>(PERIODS.find(x=>x[0]===p)||[])[1]||p;
 const KEY="ajase_school_v1";
-const VERSION="0.4-test";
+const VERSION="0.6-test";
 function defaults(){return{
  settings:{school:"مدرسة القبس الابتدائية للبنات",directorate:"المديرية العامة لتربية البصرة",gov:"البصرة",stage:"ابتدائية",year:"2026-2027",manager:"",phone:"",address:"",logo:"",stamp:"",days:DAYS.slice(),start:"08:00",lessonDur:45,breakDur:10,lessonsPerDay:6,lang:"ar",theme:"dark",terms:"فصلان دراسيان",setupDone:false},
  sections:[],subjects:[],staff:[],students:[],att:{},staffAtt:{},alloc:[],
  schedule:{approved:false,grid:{},saved:[]},monitors:{},grades:[],examSched:[],halls:{},papers:[],bank:[],
- letters:[],records:{},designs:[],sub:{start:Date.now(),plan:"",until:0,payments:[]},activity:[],autoBackups:[],users:[],links:{},control:{},examMon:{}
+ letters:[],records:{},designs:[],sub:{start:Date.now(),plan:"",until:0,payments:[],lic:"",licId:"",dev:"",lastOk:0,revoked:false,attempts:[],seal:""},activity:[],autoBackups:[],users:[],links:{},control:{},examMon:{}
 }}
 const STAGES=["ابتدائية","متوسطة","إعدادية","ثانوية"];
 function stageGrades(stage){return {"ابتدائية":[1,2,3,4,5,6],"متوسطة":[7,8,9],"إعدادية":[10,11,12],"ثانوية":[7,8,9,10,11,12]}[stage]||[1,2,3,4,5,6]}
@@ -155,7 +154,7 @@ function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
  if(raw){try{const p=JSON.parse(raw);for(const k in d){if(p[k]!==undefined)d[k]=p[k]}
   d.settings=Object.assign(defaults().settings,p.settings||{});
   d.schedule=Object.assign({approved:false,grid:{},saved:[]},p.schedule||{});
-  d.sub=Object.assign({start:Date.now(),plan:"",until:0,payments:[]},p.sub||{});
+  d.sub=Object.assign({start:Date.now(),plan:"",until:0,payments:[],lic:"",licId:"",dev:"",lastOk:0,revoked:false,attempts:[],seal:""},p.sub||{});
   if(!p.settings||p.settings.setupDone===undefined)d.settings.setupDone=true;
  }catch(e){}}
  D=d;
@@ -235,8 +234,71 @@ const UI={};
 function t(key,ar){return D.settings.lang==="ku"&&KU[key]?KU[key]:ar}
 function go(sec,sub){if(sec!==cur)historyStack.push(cur);cur=sec;curSub=sub||"";closeDrawer();$("notif").classList.remove("on");render();window.scrollTo(0,0)}
 function goBack(){const p=historyStack.pop()||"home";cur=p;curSub="";render();window.scrollTo(0,0)}
+
+/* ===== حماية الاشتراك: ترخيص موقّع + بصمة جهاز + ختم سلامة ===== */
+const _sv={u:"",g:7*86400000};
+const _pk=["YBxbiOetYlnB2pE20SfScXUU427XtL-bI_nLZg0SDcM","AAg7tMe_LPNkEr4201EXCDg0kkknfILncrcUZngW5m4"];
+const _b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const _ub64=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const b=atob(t);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+const _enc=t=>new TextEncoder().encode(t);
+async function _sha(t){return _b64u(await crypto.subtle.digest("SHA-256",_enc(t)))}
+function _devId(){let d="";try{d=localStorage.getItem("ajase_dev")||""}catch(e){}
+ if(!d){d=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(16).padStart(2,"0")).join("");try{localStorage.setItem("ajase_dev",d)}catch(e){}}
+ return d}
+async function _devKey(){if(D.sub.dev)return D.sub.dev;
+ const fp=[navigator.userAgent,screen.width+"x"+screen.height,navigator.language,Intl.DateTimeFormat().resolvedOptions().timeZone].join("|");
+ D.sub.dev=(await _sha(_devId()+"|"+fp)).slice(0,22);save(true);return D.sub.dev}
+async function _seal(){const u=D.sub;u.seal=await _sha([u.lic,u.until,u.plan,u.dev,u.lastOk,u.revoked?"1":"0","aj6"].join("|"))}
+async function _sealOk(){const u=D.sub;if(!u.lic)return true;
+ return u.seal===await _sha([u.lic,u.until,u.plan,u.dev,u.lastOk,u.revoked?"1":"0","aj6"].join("|"))}
+let _licState={checked:false,valid:false,why:""};
+async function _verifyLic(token){
+ try{const parts=String(token||"").trim().split(".");if(parts.length!==3||parts[0]!=="AJL1")return{ok:false,why:"صيغة الرمز غير صحيحة"};
+  const payload=JSON.parse(new TextDecoder().decode(_ub64(parts[1])));
+  const key=await crypto.subtle.importKey("jwk",{kty:"EC",crv:"P-256",x:_pk[0],y:_pk[1]},{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  const good=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,_ub64(parts[2]),_enc(parts[1]));
+  if(!good)return{ok:false,why:"توقيع الرمز غير صحيح"};
+  const dev=await _devKey();
+  if(payload.dev!==dev)return{ok:false,why:"هذا الرمز مربوط بجهاز آخر",leak:true,payload};
+  const norm=t=>String(t||"").trim().replace(/\s+/g," ");
+  if(payload.school&&norm(payload.school)!==norm(D.settings.school))return{ok:false,why:"هذا الرمز مربوط بمدرسة أخرى",leak:true,payload};
+  if(payload.exp&&payload.exp<Date.now())return{ok:false,why:"انتهى هذا الاشتراك",payload};
+  return{ok:true,payload};
+ }catch(e){return{ok:false,why:"رمز غير صالح"}}}
+async function _serverCheck(){
+ if(!_sv.u||!D.sub.licId)return;
+ try{const r=await fetch(_sv.u.replace(/\/$/,"")+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({id:D.sub.licId,dev:D.sub.dev,school:D.settings.school,at:Date.now()})});
+  if(!r.ok)return;const j=await r.json();
+  if(j.revoked){D.sub.revoked=true}
+  else{D.sub.revoked=false;D.sub.lastOk=Date.now();if(j.exp)D.sub.until=j.exp}
+  await _seal();save(true);render();
+ }catch(e){}}
+async function _reportAttempt(why,licId){
+ D.sub.attempts=(D.sub.attempts||[]);D.sub.attempts.unshift({at:Date.now(),why,school:D.settings.school});D.sub.attempts=D.sub.attempts.slice(0,30);save(true);
+ if(_sv.u){try{await fetch(_sv.u.replace(/\/$/,"")+"/attempt",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({id:licId||"",dev:D.sub.dev,school:D.settings.school,why,at:Date.now()})})}catch(e){}}}
+async function _initLic(){
+ await _devKey();
+ if(D.sub.lic){
+  if(!await _sealOk()){_licState={checked:true,valid:false,why:"تم العبث ببيانات الاشتراك"};render();return}
+  const v=await _verifyLic(D.sub.lic);
+  _licState={checked:true,valid:v.ok&&!D.sub.revoked,why:D.sub.revoked?"أوقف المالك هذا الاشتراك":(v.why||"")};
+  if(v.ok)_serverCheck();
+ }else _licState={checked:true,valid:false,why:""};
+ render()}
+function _locked(){const now=Date.now();
+ if(_licState.valid&&D.sub.until>now){
+  if(_sv.u&&D.sub.lastOk&&now-D.sub.lastOk>_sv.g)return true;
+  return false}
+ if(now<(D.sub.start||now)+24*3600*1000)return false;
+ return true}
+
 function subLeft(){const now=Date.now();
- if(D.sub.until>now)return{ok:true,txt:"اشتراك فعّال"};
+ if(D.sub.revoked)return{ok:false,txt:"الاشتراك موقوف"};
+ if(_licState.valid&&D.sub.until>now){
+  if(_sv.u&&D.sub.lastOk&&now-D.sub.lastOk>_sv.g)return{ok:false,txt:"يلزم الاتصال بالإنترنت للتحقق"};
+  return{ok:true,txt:"اشتراك فعّال"}}
  const end=(D.sub.start||now)+24*3600*1000;const ms=end-now;
  if(ms<=0)return{ok:false,txt:"انتهت الفترة المجانية"};
  const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
@@ -256,7 +318,7 @@ function renderChrome(){
  const sl=subLeft();const chip=$("subChip");chip.textContent=sl.txt;chip.className="chip"+(sl.ok?" ok":"");
  const al=alerts();const bb=$("bellBadge");bb.style.display=al.length?"flex":"none";bb.textContent=al.length;
  const st=D.settings;
- $("drawer").innerHTML='<div class="dhead"><div class="logo">'+(st.logo?'<img src="'+st.logo+'">':"🏫")+'</div><h2>إدارة المدارس</h2><div class="sch">'+esc(st.school)+'</div><div class="sadaqa">التطبيق صدقة جارية عن روح المرحوم عبد الرزاق محمد سويد</div></div>'+
+ $("drawer").innerHTML='<div class="dhead"><div class="logo">'+(st.logo?'<img src="'+st.logo+'">':"🏫")+'</div><h2>إدارة المدارس</h2><div class="sch">'+esc(st.school)+'</div></div>'+
   NAV.map(g=>(g[0]?'<div class="dgroup">'+esc(g[0])+"</div>":"")+g[1].map(i=>
    '<button class="ditem'+(cur===i[0]?" act":"")+'" onclick="go(\''+i[0]+'\')"><span class="ic" style="background:'+i[3]+'">'+i[2]+"</span>"+esc(t(i[0],i[1]))+(i[4]?'<span class="cnt">'+D[i[4]].length+"</span>":"")+"</button>").join("")).join("")+
   '<div class="mut" style="text-align:center;margin-top:16px">إدارة مدرستي Ajase • '+VERSION+"</div>";
@@ -290,10 +352,14 @@ function askAssist(q){q=q||$("assistQ").value.trim();if(!q)return;
  const box=$("assistAns");if(box)box.innerHTML='<div class="amsg"><b>'+esc(q)+"</b>\n"+esc(ans)+"</div>"}
 function render(){const v=$("view");
  if(!D.settings.setupDone){document.body.classList.add("setup");v.innerHTML=setupView();return}
- document.body.classList.remove("setup");renderChrome();const fn=VIEWS[cur]||VIEWS.home;v.innerHTML=fn();if(AFTER[cur])AFTER[cur]()}
+ document.body.classList.remove("setup");renderChrome();
+ if(_locked()&&!["home","sub","settings"].includes(cur)){
+  v.innerHTML=head("🔒 الاشتراك")+'<div class="card" style="text-align:center;padding:34px 18px"><div style="font-size:44px">🔒</div><h3>انتهت الفترة المجانية أو الاشتراك</h3><div class="mut" style="line-height:2">بياناتك محفوظة كما هي ولا تُحذف.<br>فعّل رمز الاشتراك لمتابعة استعمال كل الأقسام.</div><button class="btn green" style="margin-top:14px" onclick="go(\'sub\')">الذهاب إلى الاشتراك</button></div>';
+  return}
+ const fn=VIEWS[cur]||VIEWS.home;v.innerHTML=fn();if(AFTER[cur])AFTER[cur]()}
 let setupLogo="";
 function setupView(){const st=D.settings;
- return '<div class="setupWrap"><div class="welcome" style="text-align:center"><div class="setupLogo" id="suLogoBox">'+(setupLogo?'<img src="'+setupLogo+'">':"🎓")+'</div><h2>إدارة مدرستي Ajase</h2><p>أهلاً بك! عرّف مدرستك مرة واحدة، وبعدها يفتح التطبيق مباشرة على الرئيسية. بياناتك تبقى على جهازك.</p><div style="font-size:11px;color:#fde68a">التطبيق صدقة جارية عن روح المرحوم عبد الرزاق محمد سويد</div></div>'+
+ return '<div class="setupWrap"><div class="welcome" style="text-align:center"><div class="setupLogo" id="suLogoBox">'+(setupLogo?'<img src="'+setupLogo+'">':"🎓")+'</div><h2>إدارة مدرستي Ajase</h2><p>أهلاً بك! عرّف مدرستك مرة واحدة، وبعدها يفتح التطبيق مباشرة على الرئيسية. بياناتك تبقى على جهازك.</p></div>'+
  '<div class="card"><h3 class="gold">🏫 إعداد المدرسة</h3>'+
  '<div><label>اسم المدرسة *</label><input id="su_school" placeholder="مثال: مدرسة النور الابتدائية للبنات"></div>'+
  '<div class="f2"><div><label>المديرية</label><input id="su_directorate" placeholder="المديرية العامة لتربية…" value="'+esc(st.directorate)+'"></div>'+
@@ -1264,6 +1330,12 @@ function printIds(){const o=UI.idO;const f=UI.idF;
  const list=D.students.filter(s=>f.sel[s.id]);const show=list.length?list:D.students;
  printHTML('<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+show.map(s=>idCardHTML(s,o)).join("")+"</div>")}
 /* ===== الاشتراك ===== */
+async function _reqCode(){const dev=await _devKey();
+ const body=btoa(unescape(encodeURIComponent(JSON.stringify({school:D.settings.school,dev,phone:D.settings.phone||""})))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ return "AJR1."+body}
+async function copyReq(){const c=await _reqCode();const el=$("reqCode");if(el)el.value=c;
+ try{await navigator.clipboard.writeText(c);toast("نُسخ رمز الطلب ✓")}catch(e){if(el){el.select();document.execCommand("copy");toast("نُسخ رمز الطلب ✓")}}}
+AFTER.sub=async()=>{const el=$("reqCode");if(el)el.value=await _reqCode()};
 VIEWS.sub=function(){const sl=subLeft();const now=Date.now();
  const freeEnd=(D.sub.start||now)+24*3600*1000;
  const plans=[["6 أشهر",5000,"6M"],["سنة كاملة",10000,"1Y"],["دائم",15000,"PERM"]];
@@ -1273,21 +1345,23 @@ VIEWS.sub=function(){const sl=subLeft();const now=Date.now();
   :'<div class="pill y" style="font-size:14px;padding:7px 16px">'+esc(sl.txt)+"</div>"+
    '<div class="mut" style="margin-top:10px">الفترة المجانية 24 ساعة من أول فتح، وتنتهي في '+new Date(freeEnd).toLocaleString("ar-IQ")+". بعدها فعّل بكود الاشتراك لمتابعة الاستعمال.</div>")+"</div>"+
  '<div class="grid">'+plans.map(p=>'<div class="card" style="margin:0;text-align:center"><h3>'+p[0]+'</h3><div style="font-size:28px;font-weight:800;color:var(--gold)">'+p[1].toLocaleString("ar-IQ")+'</div><div class="mut">دينار عراقي</div><div class="mut" style="margin-top:8px;line-height:1.9">كل أقسام التطبيق<br>حفظ محلي كامل<br>تحديثات النسخة</div></div>').join("")+"</div>"+
- '<div class="card" style="margin-top:12px"><h3 class="gold">تفعيل بكود</h3><div class="mut" style="margin-bottom:10px">الدفع عبر واتساب ثم يصلك كود التفعيل بصيغة AJASE-6M-XXXX أو AJASE-1Y-XXXX أو AJASE-PERM-XXXX.</div>'+
- '<div class="row"><input id="actCode" placeholder="AJASE-XXXX-XXXX" dir="ltr" style="flex:1;min-width:180px;margin:0;text-align:left"><button class="btn green" onclick="activateSub()">تفعيل</button></div></div>'+
+ '<div class="card" style="margin-top:12px"><h3 class="gold">طلب الاشتراك</h3><div class="mut" style="margin-bottom:10px;line-height:2">1) انسخ رمز طلب جهازك وأرسله واتساب مع اسم مدرستك بعد الدفع.<br>2) يصلك رمز تفعيل موقّع مربوط بمدرستك وجهازك وحدهما، الصقه هنا.</div>'+
+ '<div class="row"><input id="reqCode" readonly dir="ltr" style="flex:1;min-width:180px;margin:0;text-align:left;font-size:11px"><button class="btn ghost" onclick="copyReq()">نسخ رمز الطلب</button></div>'+
+ '<div class="row" style="margin-top:10px"><textarea id="actCode" placeholder="الصق رمز التفعيل هنا" dir="ltr" style="flex:1;min-width:180px;margin:0;text-align:left;min-height:64px"></textarea></div>'+
+ '<button class="btn green" style="width:100%;margin-top:8px" onclick="activateSub()">تفعيل الاشتراك</button>'+
+ (_licState.why&&!_licState.valid?'<div class="mut" style="margin-top:8px;color:#fca5a5">'+esc(_licState.why)+'</div>':"")+"</div>"+
  '<div class="card"><h3 class="gold">سجل المدفوعات</h3>'+
  (D.sub.payments&&D.sub.payments.length?D.sub.payments.map(p=>'<div class="small" style="padding:8px 0;border-bottom:1px solid var(--line)">'+esc(p.plan)+" — "+(+p.amount).toLocaleString("ar-IQ")+" دينار — "+new Date(p.at).toLocaleString("ar-IQ")+"</div>").join("")
   :emptyBox("لا مدفوعات بعد"))+"</div>"};
-function activateSub(){const code=$("actCode").value.trim().toUpperCase();
- const m=code.match(/^AJASE-(6M|1Y|PERM)-[A-Z0-9]{4,}$/);
- if(!m){toast("كود غير صحيح — تأكد من الصيغة",1);return}
- const now=Date.now();const base=Math.max(now,D.sub.until||0);
- if(m[1]==="6M"){D.sub.plan="6 أشهر";D.sub.until=base+180*86400000}
- else if(m[1]==="1Y"){D.sub.plan="سنة كاملة";D.sub.until=base+365*86400000}
- else{D.sub.plan="دائم";D.sub.until=now+100*365*86400000}
+async function activateSub(){const code=$("actCode").value.trim();
+ const v=await _verifyLic(code);
+ if(!v.ok){await _reportAttempt(v.why,v.payload?v.payload.id:"");toast(v.why,1);render();return}
+ const pl=v.payload;const now=Date.now();
+ D.sub.lic=code;D.sub.licId=pl.id;D.sub.plan=pl.plan;D.sub.until=pl.exp;D.sub.revoked=false;D.sub.lastOk=now;
  D.sub.payments=D.sub.payments||[];
- D.sub.payments.unshift({plan:D.sub.plan,amount:m[1]==="6M"?5000:m[1]==="1Y"?10000:15000,at:now,code});
- commit("تفعيل اشتراك "+D.sub.plan);toast("تم تفعيل الاشتراك ✓");render()}
+ D.sub.payments.unshift({plan:pl.plan,amount:pl.amount||0,at:now,code:pl.id});
+ await _seal();_licState={checked:true,valid:true,why:""};
+ commit("تفعيل اشتراك "+pl.plan);toast("تم تفعيل الاشتراك ✓");_serverCheck();render()}
 /* ===== الإعدادات ===== */
 VIEWS.settings=function(){const st=D.settings;
  const inp=(k,label,type)=>'<div><label>'+label+'</label><input type="'+(type||"text")+'" id="set_'+k+'" value="'+esc(st[k])+'"></div>';
@@ -1325,7 +1399,7 @@ function userForm(i){const u=i!==undefined?D.users[i]:{role:"معلم",perm:"ع�
 load();
 (function(){const h=location.hash.replace("#","");
  if(h){const parts=h.split("/");if(TITLES[parts[0]]){cur=parts[0];curSub=parts[1]||""}}
- render();
+ render();_initLic();
  setInterval(()=>{const sl=subLeft();const chip=$("subChip");if(chip){chip.textContent=sl.txt;chip.className="chip"+(sl.ok?" ok":"")}},60000);
 })();
 </script>
