@@ -92,7 +92,7 @@ th{color:var(--gold);font-size:12px}
 .paper th{background:#eef2ff;color:#111}
 .idcard{border-radius:14px;padding:12px;color:#111;background:#fff;position:relative;overflow:hidden;min-height:150px}
 #printArea{display:none}
-@media print{body>*{display:none!important}#printArea{display:block!important;color:#000;background:#fff}}
+@media print{html,body{background:#fff!important}body>*{display:none!important}#printArea{display:block!important;color:#000;background:#fff;margin:0;padding:0}#printArea th{color:#111!important;background:#e5e7eb!important}}
 body.setup #topbar,body.setup #fab,body.setup #drawer{display:none}
 .setupWrap{max-width:560px;margin:0 auto;padding-top:calc(var(--safeT) + 6px)}
 .setupLogo{width:76px;height:76px;margin:6px auto 10px;border-radius:20px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden}
@@ -129,9 +129,9 @@ const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء",
 const PERIODS=[["f1","الفصل الأول"],["mid","نصف السنة"],["f2","الفصل الثاني"],["final","نهاية السنة"]];
 const periodName=p=>(PERIODS.find(x=>x[0]===p)||[])[1]||p;
 const KEY="ajase_school_v1";
-const VERSION="0.6-test";
+const VERSION="0.7-test";
 function defaults(){return{
- settings:{school:"مدرسة القبس الابتدائية للبنات",directorate:"المديرية العامة لتربية البصرة",gov:"البصرة",stage:"ابتدائية",year:"2026-2027",manager:"",phone:"",address:"",logo:"",stamp:"",days:DAYS.slice(),start:"08:00",lessonDur:45,breakDur:10,lessonsPerDay:6,lang:"ar",theme:"dark",terms:"فصلان دراسيان",setupDone:false},
+ settings:{school:"مدرسة القبس الابتدائية للبنات",directorate:"المديرية العامة لتربية البصرة",gov:"البصرة",stage:"ابتدائية",year:"2026-2027",manager:"",phone:"",address:"",logo:"",stamp:"",days:DAYS.slice(),start:"08:00",lessonDur:45,breakDur:10,lessonsPerDay:6,lang:"ar",theme:"dark",terms:"فصلان دراسيان",setupDone:false,letterDesign:{enabled:false,mode:"parts",header:"",footer:"",full:"",headerH:38,footerH:16,top:44,bottom:24}},
  sections:[],subjects:[],staff:[],students:[],att:{},staffAtt:{},alloc:[],
  schedule:{approved:false,grid:{},saved:[]},monitors:{},grades:[],examSched:[],halls:{},papers:[],bank:[],
  letters:[],records:{},designs:[],sub:{start:Date.now(),plan:"",until:0,payments:[],lic:"",licId:"",dev:"",lastOk:0,revoked:false,attempts:[],seal:""},activity:[],autoBackups:[],users:[],links:{},control:{},examMon:{}
@@ -152,7 +152,7 @@ let D;
 function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
  let d=defaults();
  if(raw){try{const p=JSON.parse(raw);for(const k in d){if(p[k]!==undefined)d[k]=p[k]}
-  d.settings=Object.assign(defaults().settings,p.settings||{});
+  d.settings=Object.assign(defaults().settings,p.settings||{});d.settings.letterDesign=Object.assign(defaults().settings.letterDesign,(p.settings||{}).letterDesign||{});
   d.schedule=Object.assign({approved:false,grid:{},saved:[]},p.schedule||{});
   d.sub=Object.assign({start:Date.now(),plan:"",until:0,payments:[],lic:"",licId:"",dev:"",lastOk:0,revoked:false,attempts:[],seal:""},p.sub||{});
   if(!p.settings||p.settings.setupDone===undefined)d.settings.setupDone=true;
@@ -181,9 +181,25 @@ function parseCSV(txt){const rows=[];let r=[],c="",q=false;txt=txt.replace(/^﻿
  r.push(c);if(r.some(x=>x.trim()!==""))rows.push(r);return rows}
 function pickFile(accept,cb){const f=$("filePick");f.accept=accept||"";f.value="";f.onchange=()=>{if(f.files[0])cb(f.files[0])};f.click()}
 function readImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement("canvas");const sc=Math.min(1,220/im.width);cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(file)}
-function printHTML(html,landscape){const pa=$("printArea");pa.innerHTML='<div style="direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#000;background:#fff">'+html+"</div>";
+
+function readDesignImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement("canvas");const sc=Math.min(1,1600/im.width);cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",.88))};im.onerror=()=>toast("تعذّرت قراءة الصورة",1);im.src=r.result};r.readAsDataURL(file)}
+function letterDesign(){const d=D.settings.letterDesign=D.settings.letterDesign||{enabled:false,mode:"parts",header:"",footer:"",full:"",headerH:38,footerH:16,top:44,bottom:24};return d}
+function setLetterDesign(k,v){letterDesign()[k]=v;commit("تصميم الكتاب الرسمي");render()}
+function uploadLetterDesign(k,input){const f=input.files&&input.files[0];if(!f)return;readDesignImg(f,d=>{const ld=letterDesign();ld[k]=d;ld.enabled=true;commit("رفع تصميم الكتاب الرسمي");toast("تم رفع التصميم ✓");render()})}
+function clearLetterDesign(k){const ld=letterDesign();ld[k]="";if(!ld.header&&!ld.footer&&!ld.full)ld.enabled=false;commit("حذف تصميم الكتاب الرسمي");render()}
+function letterDesignCard(){const d=letterDesign();
+ const up=(k,label)=>'<div><label>'+label+'</label><input type="file" accept="image/*" onchange="uploadLetterDesign(\''+k+'\',this)">'+(d[k]?'<img src="'+d[k]+'" style="width:100%;max-height:110px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)"><button class="btn red sm" onclick="clearLetterDesign(\''+k+'\')">حذف / استبدال برفع جديد</button>':"")+"</div>";
+ const slider=(k,label,min,max)=>'<div><label>'+label+': <b>'+d[k]+' مم</b></label><input type="range" min="'+min+'" max="'+max+'" step="1" value="'+d[k]+'" oninput="letterDesign().'+k+'=+this.value;this.previousElementSibling.querySelector(\'b\').textContent=this.value+\' مم\'" onchange="setLetterDesign(\''+k+'\',+this.value)"></div>';
+ return '<div class="card"><h3 class="gold">🎨 تصميم كتابي الرسمي (اختياري)</h3>'+
+ '<p class="mut" style="line-height:1.9">ارفع ترويسة وتذييل مدرستك، أو صورة خلفية ورقة A4 كاملة، فيُستعمل تصميمك بدل الافتراضي في المعاينة والطباعة وPDF وWord. بدونه يبقى التصميم الافتراضي.</p>'+
+ '<div class="row"><label style="display:flex;gap:7px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" style="width:auto;margin:0" '+(d.enabled?"checked":"")+' onchange="setLetterDesign(\'enabled\',this.checked)"> تفعيل تصميم مدرستي</label>'+
+ '<select style="width:auto;margin:0" onchange="setLetterDesign(\'mode\',this.value)"><option value="parts"'+(d.mode==="parts"?" selected":"")+'>ترويسة + تذييل</option><option value="full"'+(d.mode==="full"?" selected":"")+'>خلفية ورقة كاملة A4</option></select></div>'+
+ (d.mode==="full"?'<div class="f2" style="margin-top:10px">'+up("full","صورة خلفية الورقة الكاملة A4")+"</div>"
+ :'<div class="f2" style="margin-top:10px">'+up("header","صورة الترويسة")+up("footer","صورة التذييل")+"</div>")+
+ '<div class="f2">'+slider("headerH","ارتفاع الترويسة",10,90)+slider("footerH","ارتفاع التذييل",5,60)+slider("top","هامش النص من الأعلى",15,110)+slider("bottom","هامش النص من الأسفل",10,80)+"</div></div>"}
+function printHTML(html,landscape,margin){const pa=$("printArea");pa.innerHTML='<div style="direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#000;background:#fff">'+html+"</div>";
  let st=$("pageStyle");if(!st){st=document.createElement("style");st.id="pageStyle";document.head.appendChild(st)}
- st.textContent="@page{size:A4 "+(landscape?"landscape":"portrait")+";margin:12mm}";
+ st.textContent="@page{size:A4 "+(landscape?"landscape":"portrait")+";margin:"+(margin===undefined?12:margin)+"mm}";
  setTimeout(()=>window.print(),60)}
 function wordOut(name,html){download(name,'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body dir="rtl" style="font-family:Tahoma">'+html+"</body></html>","application/msword")}
 function confirmBox(msg,cb){openModal("تأكيد",'<p style="line-height:2">'+esc(msg)+'</p><div class="row"><button class="btn red" id="cfYes">نعم، متأكد</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
@@ -1062,9 +1078,27 @@ const LETTER_TPLS=[
 ["تأييد كادر","نؤيد بأن (الاسم) من منتسبي مدرستنا ويعمل بصفة (الصفة) وما زال مستمراً بالخدمة."],
 ["إحالة","نحيل إليكم (الموضوع) لاتخاذ ما يلزم بشأنه، مع المرفقات."],
 ["رد على كتاب","إشارة إلى كتابكم المرقم (الرقم) في (التاريخ)، نود إعلامكم بما يأتي:\n\n(نص الرد)"]];
-function curLetter(){if(!UI.letter)UI.letter={tpl:"كتاب رسمي عام",dir:"out",to:"",subject:"",num:"",date:today(),body:LETTER_TPLS[0][1],attach:"",cc:"",manager:D.settings.manager||"",stamp:true,headColor:"#1d4ed8",watermark:true,wmOpacity:8,frame:true,font:"Tahoma"};
+function curLetter(){if(!UI.letter)UI.letter={tpl:"كتاب رسمي عام",dir:"out",to:"",subject:"",num:"",date:today(),body:LETTER_TPLS[0][1],attach:"",cc:"",manager:D.settings.manager||"",table:"",stamp:true,headColor:"#1d4ed8",watermark:true,wmOpacity:8,frame:true,font:"Tahoma"};
  return UI.letter}
-function letterHTML(l){const st=D.settings;
+function letterTableHTML(txt){const rows=String(txt||"").split(/\n/).map(r=>r.trim()).filter(Boolean).map(r=>r.split(/\t|\|/).map(c=>c.trim()));
+ if(!rows.length)return "";
+ return '<table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:14pt;font-size:2.5cqw">'+rows.map((r,i)=>"<tr>"+r.map(c=>i===0?'<th style="border:1px solid #666;background:#e5e7eb;padding:7px;text-align:center">'+esc(c)+"</th>":'<td style="border:1px solid #666;padding:7px;text-align:center">'+esc(c)+"</td>").join("")+"</tr>").join("")+"</table>"}
+function letterHTML(l){const st=D.settings;const ld=letterDesign();
+ const sign='<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px"><div>'+(l.cc?"نسخة منه إلى: "+esc(l.cc):"")+'</div>'+
+ '<div style="text-align:center">مدير المدرسة<br><b>'+esc(l.manager||st.manager||"")+"</b>"+
+ (l.stamp?(st.stamp?'<br><img src="'+st.stamp+'" style="width:92px;height:92px;object-fit:contain;opacity:.88">':'<div style="width:92px;height:92px;border:3px double '+esc(l.headColor||"#1d4ed8")+';border-radius:50%;margin:6px auto 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:'+esc(l.headColor||"#1d4ed8")+';padding:8px">'+esc(st.school)+"</div>"):"")+"</div></div>";
+ const content='<div style="display:flex;justify-content:flex-end;gap:26px;font-size:13pt;font-size:2.5cqw"><span>العدد: '+esc(l.num||"—")+'</span><span>التاريخ: '+esc(l.date)+"</span></div>"+
+ '<div style="margin:16px 0;text-align:center"><b>إلى / '+esc(l.to||"—")+'</b><br><b style="text-decoration:underline">الموضوع / '+esc(l.subject||l.tpl)+"</b></div>"+
+ '<div style="white-space:pre-wrap;line-height:1.95">'+esc(l.body)+"</div>"+letterTableHTML(l.table)+
+ (l.attach?'<div style="margin-top:10px">المرفقات: '+esc(l.attach)+"</div>":"")+sign;
+ if(ld.enabled&&(ld.full||ld.header||ld.footer)){
+  const topPct=(+ld.top||44)/210*100,botPct=(+ld.bottom||24)/210*100;
+  const bg=ld.mode==="full"&&ld.full?'<img src="'+ld.full+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill">':"";
+  const hd=ld.mode!=="full"&&ld.header?'<img src="'+ld.header+'" style="position:absolute;top:0;left:0;width:100%;height:'+((+ld.headerH||38)/210*100)+'cqw;object-fit:fill">':"";
+  const ft=ld.mode!=="full"&&ld.footer?'<img src="'+ld.footer+'" style="position:absolute;bottom:0;left:0;width:100%;height:'+((+ld.footerH||16)/210*100)+'cqw;object-fit:fill">':"";
+  return '<div style="position:relative;width:100%;max-width:210mm;margin:auto;container-type:inline-size;background:#fff;color:#111;overflow:hidden;font-family:'+esc(l.font||"Tahoma")+'">'+bg+hd+ft+
+  '<div style="position:relative;box-sizing:border-box;min-height:141.4cqw;font-size:14pt;font-size:2.45cqw;line-height:1.95;padding:'+topPct+'% 8.5% '+botPct+'%">'+content+"</div></div>"}
+
  const wm=l.watermark?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><span style="font-size:64px;font-weight:800;color:#1d4ed8;opacity:'+((+l.wmOpacity||8)/100)+';transform:rotate(-24deg)">'+esc(st.school)+"</span></div>":"";
  return '<div style="position:relative;padding:28px 30px;font-family:'+esc(l.font||"Tahoma")+';'+(l.frame?"border:2px solid "+esc(l.headColor)+";border-radius:8px":"")+'">'+wm+
  '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid '+esc(l.headColor)+';padding-bottom:10px">'+
@@ -1072,7 +1106,7 @@ function letterHTML(l){const st=D.settings;
  (st.logo?'<img src="'+st.logo+'" style="width:64px;height:64px;object-fit:contain">':"")+
  '<div style="text-align:left">العدد: '+esc(l.num||"—")+"<br>التاريخ: "+esc(l.date)+"</div></div>"+
  '<div style="margin:16px 0"><b>إلى / '+esc(l.to||"—")+"</b><br><b>الموضوع / "+esc(l.subject||l.tpl)+"</b></div>"+
- '<div style="white-space:pre-wrap;line-height:2.1;min-height:220px">'+esc(l.body)+"</div>"+
+ '<div style="white-space:pre-wrap;line-height:2.1;min-height:220px">'+esc(l.body)+"</div>"+letterTableHTML(l.table)+
  (l.attach?'<div style="margin-top:10px">المرفقات: '+esc(l.attach)+"</div>":"")+
  '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px"><div>'+(l.cc?"نسخة منه إلى: "+esc(l.cc):"")+'</div>'+
  '<div style="text-align:center;position:relative">مدير المدرسة<br><b>'+esc(l.manager||st.manager||"")+"</b>"+
@@ -1102,6 +1136,7 @@ VIEWS.letters=function(){const tab=UI.letTab||"create";const l=curLetter();
    inp("to","الجهة (إلى / من)")+inp("subject","الموضوع")+inp("num","الرقم")+inp("date","التاريخ","date")+
    inp("attach","المرفقات")+inp("cc","نسخة منه إلى")+inp("manager","المدير / التوقيع")+"</div>"+
    '<label>متن الكتاب</label><textarea rows="7" onchange="UI.letter.body=this.value;render()">'+esc(l.body)+"</textarea>"+
+   '<label>جدول مرفق (اختياري — كل سطر صف، وافصل الخلايا بـ | ، والسطر الأول عناوين)</label><textarea rows="4" placeholder="ت | الاسم | التولد | المرحلة" onchange="UI.letter.table=this.value;render()">'+esc(l.table||"")+"</textarea>"+
    '<h3 class="gold" style="margin-top:8px">شكل الورقة والعلامة المائية</h3><div class="f2">'+
    '<div><label>لون الترويسة</label><input type="color" value="'+esc(l.headColor)+'" onchange="UI.letter.headColor=this.value;render()"></div>'+
    '<div><label>شفافية العلامة المائية %</label><input type="number" value="'+l.wmOpacity+'" onchange="UI.letter.wmOpacity=this.value;render()"></div>'+
@@ -1110,7 +1145,7 @@ VIEWS.letters=function(){const tab=UI.letTab||"create";const l=curLetter();
    '<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" style="width:auto;margin:0" '+(l.watermark?"checked":"")+' onchange="UI.letter.watermark=this.checked;render()"> علامة مائية</label>'+
    '<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" style="width:auto;margin:0" '+(l.frame?"checked":"")+' onchange="UI.letter.frame=this.checked;render()"> إطار الورقة</label></div>'+
    '<div class="row" style="margin-top:12px"><button class="btn green" onclick="saveLetter()">💾 حفظ في '+(l.dir==="in"?"الوارد":"الصادر")+'</button><button class="btn pur" onclick="printLetter()">🖨️ طباعة / PDF</button><button class="btn teal" onclick="wordLetter()">📄 Word</button></div></div>'+
-   '<div class="card"><h3 class="gold">معاينة A4</h3><div class="paper" style="padding:0;overflow:hidden">'+letterHTML(l)+"</div></div>";
+   letterDesignCard()+'<div class="card"><h3 class="gold">معاينة A4</h3><div class="paper" style="padding:0;overflow:hidden">'+letterHTML(l)+"</div></div>";
  }
  return head("✉️ الكتب الإدارية")+'<div class="tabs">'+tabs.map(t=>'<button class="'+(tab===t[0]?"act":"")+'" onclick="UI.letTab=\''+t[0]+'\';render()">'+t[1]+"</button>").join("")+"</div>"+body};
 function useLetterTpl(i){const l=curLetter();l.tpl=LETTER_TPLS[i][0];l.body=LETTER_TPLS[i][1];
@@ -1118,7 +1153,7 @@ function useLetterTpl(i){const l=curLetter();l.tpl=LETTER_TPLS[i][0];l.body=LETT
 function saveLetter(){const l=curLetter();
  D.letters.unshift(Object.assign({id:uid(),status:"قيد المتابعة"},JSON.parse(JSON.stringify(l))));
  commit("حفظ كتاب "+(l.dir==="in"?"وارد":"صادر")+": "+(l.subject||l.tpl));toast("تم الحفظ في السجل ✓");UI.letTab="register";render()}
-function printLetter(){printHTML(letterHTML(curLetter()))}
+function printLetter(){const ld=letterDesign();printHTML(letterHTML(curLetter()),false,ld.enabled&&(ld.full||ld.header||ld.footer)?0:12)}
 function wordLetter(){wordOut("كتاب-إداري.doc",letterHTML(curLetter()));toast("تم تنزيل Word ✓")}
 function letterRegForm(id){const x=id?D.letters.find(v=>v.id===id):{dir:"in",date:today(),status:"قيد المتابعة"};
  formModal(id?"تعديل كتاب":"إضافة كتاب للسجل",[
@@ -1376,7 +1411,7 @@ VIEWS.settings=function(){const st=D.settings;
  '<div class="f2"><div><label>اللغة</label><select id="set_lang"><option value="ar"'+(st.lang==="ar"?" selected":"")+'>العربية</option><option value="ku"'+(st.lang==="ku"?" selected":"")+'>کوردی</option></select></div>'+
  '<div><label>المظهر</label><select id="set_theme"><option value="dark"'+(st.theme==="dark"?" selected":"")+'>داكن</option><option value="light"'+(st.theme==="light"?" selected":"")+'>فاتح</option></select></div></div>'+
  '<button class="btn green" onclick="saveSettings()">حفظ الإعدادات</button></div>'+
- '<div class="card"><div class="row"><h3 style="margin:0" class="gold">المستخدمون والصلاحيات</h3><span class="sp"></span><button class="btn green sm" onclick="userForm()">+ مستخدم</button></div>'+
+ letterDesignCard()+'<div class="card"><div class="row"><h3 style="margin:0" class="gold">المستخدمون والصلاحيات</h3><span class="sp"></span><button class="btn green sm" onclick="userForm()">+ مستخدم</button></div>'+
  (D.users.length?'<div class="scroll"><table style="min-width:420px"><tr><th>الاسم</th><th>الدور</th><th>الصلاحية</th><th>إجراءات</th></tr>'+
   D.users.map((u,i)=>"<tr><td><b>"+esc(u.name)+"</b></td><td>"+esc(u.role)+"</td><td>"+esc(u.perm)+'</td><td><button class="btn ghost sm" onclick="userForm('+i+')">تعديل</button><button class="btn red sm" onclick="D.users.splice('+i+',1);commit(\'حذف مستخدم\');render()">حذف</button></td></tr>').join("")+"</table></div>"
   :emptyBox("لا مستخدمين إضافيين — المدير هو المستخدم الأساسي"))+"</div>"+
