@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>درجاتي Ajase</title>
+<meta name="theme-color" content="#0b6e6e">
+<style>
+:root{--pri:#0b6e6e;--pri2:#084f4f;--acc:#f2a93b;--bg:#f4f7f7;--card:#fff;--txt:#17302f;--mut:#6b7f7e;--line:#dfe9e8;--ok:#178a4c;--warn:#c77d0a;--bad:#c0392b;--rad:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px}
+body{padding-top:max(env(safe-area-inset-top),14px)}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:calc(max(env(safe-area-inset-top),6px)) 16px 12px;margin-top:calc(-1 * max(env(safe-area-inset-top),14px));display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1}
+header .sub{font-size:12px;opacity:.85}
+.iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;padding:9px 11px;font-size:17px;cursor:pointer;position:relative}
+.badge{position:absolute;top:-5px;inset-inline-start:-5px;background:var(--acc);color:#402a00;border-radius:99px;font-size:11px;font-weight:700;padding:1px 6px}
+main{padding:14px 14px 110px;max-width:860px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(10,60,60,.05)}
+.card h2{font-size:17px;margin:0 0 10px}
+.card h3{font-size:15px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:120px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--txt)}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.acc{background:var(--acc);color:#402a00}
+.btn.ghost{background:#e8f2f1;color:var(--pri2)}
+.btn.danger{background:#fdecea;color:var(--bad)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn:active{transform:scale(.98)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:12px;text-align:center}
+.stat b{font-size:24px;display:block;color:var(--pri2)}
+.item{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .grow{min-width:0}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#e8f2f1;color:var(--pri2)}
+.pill.ok{background:#e2f4e9;color:var(--ok)}.pill.warn{background:#fdf0d8;color:var(--warn)}.pill.bad{background:#fdecea;color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 6px;text-align:center}
+th{background:#e8f2f1;color:var(--pri2)}
+td.name,th.name{text-align:right;font-weight:600}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+td input{padding:7px 4px;text-align:center;border-radius:8px;min-width:56px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font:inherit;cursor:pointer}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;font:inherit;font-size:11px;color:var(--mut);cursor:pointer;padding:4px 0;border-radius:10px}
+nav button span{display:block;font-size:20px;line-height:1.2}
+nav button.on{color:var(--pri);font-weight:800;background:#e8f2f1}
+#fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));inset-inline-start:14px;z-index:31;background:var(--acc);color:#402a00;border:0;border-radius:99px;padding:12px 16px;font:inherit;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,30,30,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 10px;font-size:18px}
+#toast{position:fixed;bottom:calc(150px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#17302f;color:#fff;padding:11px 18px;border-radius:99px;z-index:80;display:none;font-weight:700;max-width:92vw;text-align:center}
+.chat{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{padding:10px 13px;border-radius:16px;max-width:88%;white-space:pre-wrap;line-height:1.6}
+.msg.me{background:var(--pri);color:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+.msg.bot{background:#eef4f3;align-self:flex-end;border-bottom-right-radius:4px}
+.attbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}
+.attbtn.on-present{background:#e2f4e9;border-color:var(--ok);color:var(--ok);font-weight:800}
+.attbtn.on-absent{background:#fdecea;border-color:var(--bad);color:var(--bad);font-weight:800}
+.attbtn.on-late{background:#fdf0d8;border-color:var(--warn);color:var(--warn);font-weight:800}
+.attbtn.on-excused{background:#e8f2f1;border-color:var(--pri);color:var(--pri2);font-weight:800}
+img.preview{max-width:100%;border-radius:12px;border:1px solid var(--line);margin-top:8px}
+.notice{background:#fdf6e3;border:1px solid #f0dc9f;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin:8px 0}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;line-height:1.8}
+.sched td{cursor:pointer;min-width:74px;height:52px;vertical-align:middle}
+.sched td.filled{background:#e8f2f1;font-weight:700;color:var(--pri2)}
+#printArea{display:none}
+@media print{
+ body{padding:0;background:#fff}
+ header,main,nav,#fab,#toast,.modal{display:none!important}
+ #printArea{display:block;color:#000;font-size:13px}
+ #printArea h1{font-size:18px;text-align:center;margin:0 0 4px}
+ #printArea h2{font-size:15px;text-align:center;margin:0 0 12px;font-weight:600}
+ #printArea table{font-size:12px}
+ #printArea th,#printArea td{border:1px solid #444;padding:5px}
+ #printArea th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4;margin:12mm}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="grow"><h1>درجاتي Ajase</h1><div class="sub" id="headSub">سجل درجات المعلم — يعمل دون إنترنت</div></div>
+ <button class="iconbtn" onclick="go('inbox')" aria-label="البريد">✉️<span class="badge" id="mailBadge" style="display:none">0</span></button>
+</header>
+<main id="app"></main>
+<button id="fab" onclick="openAssistant()">🤖 المساعد الذكي</button>
+<nav id="bottomNav"></nav>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+<script>
+"use strict";
+/* درجاتي Ajase — كود أصلي، ملف واحد، حفظ محلي */
+var KEY="darajati_ajase_v1";
+var PERIODS=[
+ {k:"f1m1",n:"الشهر الأول — فصل أول",month:true},
+ {k:"f1m2",n:"الشهر الثاني — فصل أول",month:true},
+ {k:"mid",n:"نصف السنة",month:false},
+ {k:"f2m1",n:"الشهر الأول — فصل ثانٍ",month:true},
+ {k:"f2m2",n:"الشهر الثاني — فصل ثانٍ",month:true},
+ {k:"final",n:"نهاية السنة",month:false}
+];
+var DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var ATT={present:"حاضر",absent:"غائب",late:"متأخر",excused:"مجاز"};
+function uid(){return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function $(id){return document.getElementById(id)}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function defDB(){return{settings:{passMark:50,absenceLimit:10,warnBefore:2},years:[],activeYearId:null,classes:[],subjects:[],sections:[],students:[],grades:{},attendance:{},schedule:[],exams:[],inbox:[]}}
+var db=load();
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);var b=defDB();for(var k in b)if(d[k]===undefined)d[k]=b[k];return d}}catch(e){}return defDB()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast("⚠️ تعذّر الحفظ: مساحة التخزين ممتلئة")}}
+var ui={view:"home",classId:null,sectionId:null,subjectId:null,tab:"students",period:"f1m1",attDate:todayStr(),attLesson:"",schedSection:null,repSection:null,repSubject:null,examId:null,studentId:null};
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2600)}
+function year(){return db.years.find(function(y){return y.id===db.activeYearId})||db.years[0]||null}
+function clsOf(id){return db.classes.find(function(c){return c.id===id})}
+function secOf(id){return db.sections.find(function(s){return s.id===id})}
+function subOf(id){return db.subjects.find(function(s){return s.id===id})}
+function stuOf(id){return db.students.find(function(s){return s.id===id})}
+function classesOfYear(){var y=year();return y?db.classes.filter(function(c){return c.yearId===y.id}):[]}
+function subjectsOf(classId){return db.subjects.filter(function(s){return s.classId===classId})}
+function sectionsOf(classId){return db.sections.filter(function(s){return s.classId===classId})}
+function studentsOf(sectionId){return db.students.filter(function(s){return s.sectionId===sectionId})}
+/* ===== الحساب بالنظام العراقي ===== */
+function rIraq(x){return x==null?null:Math.floor(x+0.5)} /* النصف فأكثر يُرفع */
+function fmt(x){if(x==null||isNaN(x))return"—";return String(rIraq(x))}
+function fmt1(x){if(x==null||isNaN(x))return"—";return (Math.round(x*10)/10).toString()}
+function gradeRec(stuId,subId){var k=stuId+"_"+subId;if(!db.grades[k])db.grades[k]={};return db.grades[k]}
+function periodTotal(stuId,sub,perKey){
+ var rec=db.grades[stuId+"_"+sub.id];if(!rec||!rec[perKey])return null;
+ var p=rec[perKey],per=PERIODS.find(function(x){return x.k===perKey});
+ if(per.month&&sub.components&&sub.components.length){
+   var sum=0,max=0,any=false;
+   sub.components.forEach(function(c){max+=+c.max||0;if(p[c.id]!=null&&p[c.id]!==""){any=true;sum+=+p[c.id]}});
+   if(!any||max<=0)return null;
+   return sum/max*100; /* تحويل لمقياس 100 إن لم يكن مجموع المكونات 100 */
+ }
+ if(p.total==null||p.total==="")return null;
+ return +p.total;
+}
+function avgOf(vals){var v=vals.filter(function(x){return x!=null});if(!v.length)return null;return v.reduce(function(a,b){return a+b},0)/v.length}
+function calc(stuId,sub){
+ var m1=periodTotal(stuId,sub,"f1m1"),m2=periodTotal(stuId,sub,"f1m2"),mid=periodTotal(stuId,sub,"mid"),
+     m3=periodTotal(stuId,sub,"f2m1"),m4=periodTotal(stuId,sub,"f2m2"),fin=periodTotal(stuId,sub,"final");
+ var f1=avgOf([m1,m2]),f2=avgOf([m3,m4]);
+ var saei=(f1!=null&&mid!=null&&f2!=null)?(f1+mid+f2)/3:null;
+ var result=(saei!=null&&fin!=null)?(saei+fin)/2:null;
+ var pass=db.settings.passMark;
+ var status=result==null?"—":(rIraq(result)>=pass?"ناجح":"مكمل");
+ return{m1:m1,m2:m2,mid:mid,m3:m3,m4:m4,fin:fin,f1:f1,f2:f2,saei:saei,result:result,status:status,taqdeer:taqdeer(result)};
+}
+function taqdeer(x){if(x==null)return"—";x=rIraq(x);if(x>=90)return"امتياز";if(x>=80)return"جيد جداً";if(x>=70)return"جيد";if(x>=60)return"متوسط";if(x>=db.settings.passMark)return"مقبول";return"ضعيف"}
+function overallStatus(stuId,classId){
+ var subs=subjectsOf(classId),fails=0,done=0;
+ subs.forEach(function(s){var c=calc(stuId,s);if(c.result!=null){done++;if(rIraq(c.result)<db.settings.passMark)fails++}});
+ if(!done)return{status:"—",fails:fails,done:done};
+ return{status:fails===0?"ناجح":(fails<=2?"مكمل":"راسب"),fails:fails,done:done};
+}
+function absenceCount(stuId){var n=0,late=0;for(var k in db.attendance){var r=db.attendance[k];if(r[stuId]==="absent")n++;if(r[stuId]==="late")late++}return{absent:n,late:late}}
+function logMail(dir,title,body){db.inbox.unshift({id:uid(),ts:Date.now(),dir:dir,title:title,body:body,read:dir==="out"});save();renderBadge()}
+function renderBadge(){var n=db.inbox.filter(function(m){return m.dir==="in"&&!m.read}).length;var b=$("mailBadge");b.style.display=n?"block":"none";b.textContent=n}
+function checkAlerts(){
+ var lim=db.settings.absenceLimit,warn=db.settings.warnBefore,today=todayStr(),changed=false;
+ db.students.forEach(function(st){
+   var a=absenceCount(st.id).absent;
+   if(a>0&&a>=lim-warn){
+     var key="abs_"+st.id+"_"+a;
+     if(!db.inbox.some(function(m){return m.key===key})){
+       db.inbox.unshift({id:uid(),key:key,ts:Date.now(),dir:"in",read:false,
+         title:a>=lim?"🔴 تجاوز حد الغياب":"🟠 اقتراب من حد الغياب",
+         body:"الطالب "+st.name+" غاب "+a+" مرة، والحد المضبوط "+lim+"."});
+       changed=true;
+     }
+   }
+ });
+ db.exams.forEach(function(ex){
+   if(ex.date&&ex.date>=today){
+     var days=Math.round((new Date(ex.date)-new Date(today))/864e5);
+     if(days<=2){
+       var key="exam_"+ex.id+"_"+today;
+       if(!db.inbox.some(function(m){return m.key===key})){
+         db.inbox.unshift({id:uid(),key:key,ts:Date.now(),dir:"in",read:false,title:"📝 امتحان قريب",body:"«"+ex.title+"» بتاريخ "+ex.date+(days===0?" (اليوم)":days===1?" (غداً)":" (بعد يومين)")});
+         changed=true;
+       }
+     }
+   }
+ });
+ if(changed)save();
+ renderBadge();
+}
+
+/* ===== التنقل ===== */
+var NAV=[["home","🏠","الرئيسية"],["classes","🏫","الصفوف"],["schedule","🗓️","الجدول"],["exams","📝","الامتحانات"],["reports","📊","التقارير"],["settings","⚙️","الإعدادات"]];
+function go(v){ui.view=v;render();window.scrollTo(0,0)}
+function renderNav(){
+ $("bottomNav").innerHTML=NAV.map(function(n){
+   var on=(ui.view===n[0]||(n[0]==="classes"&&(ui.view==="class"||ui.view==="section")))?" on":"";
+   return '<button class="'+on.trim()+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>';
+ }).join("");
+ var y=year();
+ $("headSub").textContent=y?(y.school+" • "+y.name+(y.title?" • "+y.title:"")):"سجل درجات المعلم — يعمل دون إنترنت";
+}
+function render(){
+ renderNav();renderBadge();
+ var v=ui.view,html="";
+ if(v==="home")html=vHome();
+ else if(v==="classes")html=vClasses();
+ else if(v==="class")html=vClass();
+ else if(v==="section")html=vSection();
+ else if(v==="schedule")html=vSchedule();
+ else if(v==="exams")html=vExams();
+ else if(v==="reports")html=vReports();
+ else if(v==="settings")html=vSettings();
+ else if(v==="inbox")html=vInbox();
+ $("app").innerHTML=html;
+ if(v==="exams")fillExamSubjects();
+}
+function modal(html){$("modalRoot").innerHTML='<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">'+html+'</div></div>'}
+function closeModal(){$("modalRoot").innerHTML=""}
+function confirmBox(msg,fnName,arg){
+ modal("<h2>تأكيد</h2><p style='line-height:1.8'>"+esc(msg)+"</p><div class='row'><button class='btn danger grow' onclick=\"closeModal();"+fnName+"('"+(arg||"")+"')\">نعم، متأكد</button><button class='btn ghost grow' onclick='closeModal()'>إلغاء</button></div>");
+}
+/* ===== الرئيسية ===== */
+function vHome(){
+ var y=year();
+ if(!y){
+   return '<div class="card"><h2>أهلاً بك في درجاتي Ajase 👋</h2><p style="line-height:1.9">سجلّك الكامل للدرجات والحضور والجدول والامتحانات والتقارير، على هاتفك فقط ودون حساب أو اشتراك أو إنترنت.</p><p class="mut">ابدأ بإنشاء سنة دراسية، أو جرّب التطبيق ببيانات تجريبية.</p><div class="row"><button class="btn grow" onclick="go(\'classes\')">إنشاء سنة دراسية</button><button class="btn acc grow" onclick="demoData()">بيانات تجريبية</button></div></div>';
+ }
+ var cls=classesOfYear(),stuCount=0,secCount=0;
+ cls.forEach(function(c){sectionsOf(c.id).forEach(function(s){secCount++;stuCount+=studentsOf(s.id).length})});
+ var unread=db.inbox.filter(function(m){return m.dir==="in"&&!m.read}).length;
+ var todayLessons=todayLessonsHtml();
+ var alerts=db.inbox.filter(function(m){return m.dir==="in"&&!m.read}).slice(0,3).map(function(m){
+   return '<div class="item"><div class="grow"><b>'+esc(m.title)+'</b><div class="mut">'+esc(m.body)+'</div></div></div>';
+ }).join("");
+ return '<div class="card"><h2>'+esc(y.school)+'</h2><div class="mut">'+esc(y.name)+(y.title?" • "+esc(y.title):"")+'</div>'
+  +'<label>السنة الدراسية الحالية</label><select onchange="setYear(this.value)">'+db.years.map(function(yy){return '<option value="'+yy.id+'"'+(yy.id===y.id?" selected":"")+'>'+esc(yy.name)+" — "+esc(yy.school)+'</option>'}).join("")+'</select></div>'
+  +'<div class="grid3"><div class="stat"><b>'+cls.length+'</b>صف</div><div class="stat"><b>'+secCount+'</b>شعبة</div><div class="stat"><b>'+stuCount+'</b>طالب</div></div><div style="height:12px"></div>'
+  +(alerts?'<div class="card"><h2>🔔 تنبيهات</h2>'+alerts+'<button class="btn ghost sm" onclick="go(\'inbox\')">كل البريد ('+unread+' غير مقروء)</button></div>':"")
+  +'<div class="card"><h2>🗓️ حصص اليوم ('+DAYS[new Date().getDay()]+')</h2>'+todayLessons+'</div>'
+  +'<div class="card"><h2>إجراءات سريعة</h2><div class="grid2">'
+  +'<button class="btn ghost" onclick="go(\'classes\')">🏫 الصفوف والطلاب</button>'
+  +'<button class="btn ghost" onclick="go(\'schedule\')">🗓️ الجدول الأسبوعي</button>'
+  +'<button class="btn ghost" onclick="go(\'exams\')">📝 الامتحانات</button>'
+  +'<button class="btn ghost" onclick="go(\'reports\')">📊 التقارير والطباعة</button>'
+  +'</div><p class="mut" style="margin-top:10px">بياناتك محفوظة على هذا الجهاز فقط. خذ نسخة احتياطية من الإعدادات بين فترة وأخرى.</p></div>';
+}
+function setYear(id){db.activeYearId=id;save();render()}
+function todayLessonsHtml(){
+ var dow=new Date().getDay();
+ var items=db.schedule.filter(function(s){return s.day===dow}).sort(function(a,b){return a.period-b.period});
+ if(!items.length)return '<div class="empty">لا حصص مسجلة اليوم في الجدول.</div>';
+ return items.map(function(s){
+   var sec=secOf(s.sectionId),sub=subOf(s.subjectId),c=sec?clsOf(sec.classId):null;
+   return '<div class="item"><span class="pill">الحصة '+s.period+'</span><div class="grow"><b>'+esc(sub?sub.name:"—")+'</b><div class="mut">'+esc(c?c.name:"")+" — شعبة "+esc(sec?sec.name:"")+'</div></div></div>';
+ }).join("");
+}
+/* ===== الصفوف والسنوات ===== */
+function vClasses(){
+ var y=year();
+ var yearsHtml=db.years.map(function(yy){
+   return '<div class="item"><div class="grow"><b>'+esc(yy.name)+'</b><div class="mut">'+esc(yy.school)+(yy.title?" • "+esc(yy.title):"")+'</div></div>'
+   +(y&&yy.id===y.id?'<span class="pill ok">الحالية</span>':'<button class="btn ghost sm" onclick="setYear(\''+yy.id+'\')">تفعيل</button>')
+   +'<button class="btn danger sm" onclick="confirmBox(\'حذف هذه السنة وكل صفوفها وطلابها ودرجاتها؟\',\'delYear\',\''+yy.id+'\')">حذف</button></div>';
+ }).join("")||'<div class="empty">لا سنوات بعد.</div>';
+ var cls=y?classesOfYear().map(function(c){
+   var secs=sectionsOf(c.id),n=0;secs.forEach(function(s){n+=studentsOf(s.id).length});
+   return '<div class="item"><div class="grow"><b>'+esc(c.name)+'</b><div class="mut">'+subjectsOf(c.id).length+' مادة • '+secs.length+' شعبة • '+n+' طالب</div></div><button class="btn sm" onclick="openClass(\''+c.id+'\')">فتح</button><button class="btn danger sm" onclick="confirmBox(\'حذف الصف ومواده وشعبه وطلابه؟\',\'delClass\',\''+c.id+'\')">حذف</button></div>';
+ }).join(""):"";
+ return '<div class="card"><h2>📅 السنوات الدراسية</h2>'+yearsHtml
+  +'<label>اسم السنة (مثال: 2026-2027)</label><input id="yName" placeholder="2026-2027">'
+  +'<label>اسم المدرسة</label><input id="ySchool" placeholder="مدرسة القبس الابتدائية للبنات">'
+  +'<label>اللقب المهني (اختياري)</label><input id="yTitle" placeholder="معلم / مدرّس / مرشد">'
+  +'<div style="height:10px"></div><button class="btn" onclick="addYear()">+ إضافة سنة</button></div>'
+  +(y?'<div class="card"><h2>🏫 صفوف '+esc(y.name)+'</h2>'+(cls||'<div class="empty">لا صفوف بعد.</div>')
+    +'<label>اسم الصف (مثال: الخامس الابتدائي)</label><div class="row"><input id="cName" class="grow" placeholder="اسم الصف"><button class="btn" onclick="addClass()">+ إضافة صف</button></div></div>'
+    :'<div class="card"><div class="empty">أنشئ سنة دراسية أولاً، أو <button class="btn acc sm" onclick="demoData()">بيانات تجريبية</button></div></div>');
+}
+function addYear(){
+ var n=$("yName").value.trim(),s=$("ySchool").value.trim(),t=$("yTitle").value.trim();
+ if(!n||!s)return toast("اكتب اسم السنة والمدرسة");
+ var y={id:uid(),name:n,school:s,title:t};db.years.push(y);db.activeYearId=y.id;save();render();toast("تمت إضافة السنة ✅");
+}
+function delYear(id){
+ var cids=db.classes.filter(function(c){return c.yearId===id}).map(function(c){return c.id});
+ cids.forEach(function(cid){purgeClass(cid)});
+ db.years=db.years.filter(function(y){return y.id!==id});
+ if(db.activeYearId===id)db.activeYearId=db.years.length?db.years[0].id:null;
+ save();render();toast("حُذفت السنة");
+}
+function addClass(){
+ var n=$("cName").value.trim();if(!n)return toast("اكتب اسم الصف");
+ db.classes.push({id:uid(),yearId:year().id,name:n});save();render();toast("تمت إضافة الصف ✅");
+}
+function purgeClass(cid){
+ var secIds=sectionsOf(cid).map(function(s){return s.id});
+ var stuIds=db.students.filter(function(s){return secIds.indexOf(s.sectionId)>=0}).map(function(s){return s.id});
+ stuIds.forEach(function(sid){for(var k in db.grades)if(k.indexOf(sid+"_")===0)delete db.grades[k]});
+ db.students=db.students.filter(function(s){return secIds.indexOf(s.sectionId)<0});
+ db.sections=db.sections.filter(function(s){return s.classId!==cid});
+ db.subjects=db.subjects.filter(function(s){return s.classId!==cid});
+ db.schedule=db.schedule.filter(function(s){return secIds.indexOf(s.sectionId)<0});
+ db.classes=db.classes.filter(function(c){return c.id!==cid});
+}
+function delClass(id){purgeClass(id);save();render();toast("حُذف الصف")}
+function openClass(id){ui.classId=id;ui.view="class";render();window.scrollTo(0,0)}
+function vClass(){
+ var c=clsOf(ui.classId);if(!c)return vClasses();
+ var subs=subjectsOf(c.id).map(function(s){
+   var comp=s.components&&s.components.length?s.components.map(function(x){return esc(x.name)+" ("+x.max+")"}).join(" + "):"درجة شهرية مباشرة من 100";
+   return '<div class="item"><div class="grow"><b>'+esc(s.name)+'</b><div class="mut">مكونات الشهر: '+comp+'</div></div><button class="btn ghost sm" onclick="editComponents(\''+s.id+'\')">المكونات</button><button class="btn danger sm" onclick="confirmBox(\'حذف المادة ودرجاتها؟\',\'delSubject\',\''+s.id+'\')">حذف</button></div>';
+ }).join("")||'<div class="empty">لا مواد بعد.</div>';
+ var secs=sectionsOf(c.id).map(function(s){
+   return '<div class="item"><div class="grow"><b>شعبة '+esc(s.name)+'</b><div class="mut">'+studentsOf(s.id).length+' طالب</div></div><button class="btn sm" onclick="openSection(\''+s.id+'\')">فتح</button><button class="btn danger sm" onclick="confirmBox(\'حذف الشعبة وطلابها؟\',\'delSection\',\''+s.id+'\')">حذف</button></div>';
+ }).join("")||'<div class="empty">لا شعب بعد.</div>';
+ return '<button class="btn ghost sm" onclick="go(\'classes\')">→ رجوع للصفوف</button><div style="height:10px"></div>'
+  +'<div class="card"><h2>🏫 '+esc(c.name)+'</h2></div>'
+  +'<div class="card"><h2>📚 المواد</h2>'+subs
+  +'<label>مادة جديدة</label><div class="row"><input id="sName" class="grow" placeholder="مثال: الرياضيات"><button class="btn" onclick="addSubject()">+ إضافة</button></div>'
+  +'<p class="mut">بعد إضافة المادة اضغط «المكونات» لتقسيم درجة الشهر (يومي/شفوي/تحريري…) بالدرجات التي تحددها أنت.</p></div>'
+  +'<div class="card"><h2>👥 الشعب</h2>'+secs
+  +'<label>شعبة جديدة</label><div class="row"><input id="secName" class="grow" placeholder="مثال: أ"><button class="btn" onclick="addSection()">+ إضافة</button></div></div>';
+}
+function addSubject(){var n=$("sName").value.trim();if(!n)return toast("اكتب اسم المادة");db.subjects.push({id:uid(),classId:ui.classId,name:n,components:[]});save();render()}
+function delSubject(id){db.subjects=db.subjects.filter(function(s){return s.id!==id});for(var k in db.grades)if(k.slice(-id.length-1)==="_"+id)delete db.grades[k];db.schedule=db.schedule.filter(function(s){return s.subjectId!==id});save();render()}
+function addSection(){var n=$("secName").value.trim();if(!n)return toast("اكتب اسم الشعبة");db.sections.push({id:uid(),classId:ui.classId,name:n});save();render()}
+function delSection(id){
+ var stuIds=studentsOf(id).map(function(s){return s.id});
+ stuIds.forEach(function(sid){for(var k in db.grades)if(k.indexOf(sid+"_")===0)delete db.grades[k]});
+ db.students=db.students.filter(function(s){return s.sectionId!==id});
+ db.sections=db.sections.filter(function(s){return s.id!==id});
+ db.schedule=db.schedule.filter(function(s){return s.sectionId!==id});
+ save();render();
+}
+function editComponents(subId){
+ var s=subOf(subId);ui.subjectId=subId;
+ var rows=(s.components||[]).map(function(c,i){
+   return '<div class="row" style="margin-bottom:8px"><input class="grow" id="compN'+i+'" value="'+esc(c.name)+'" placeholder="اسم المكون"><input style="width:90px" id="compM'+i+'" type="number" inputmode="numeric" value="'+c.max+'" placeholder="الدرجة"><button class="btn danger sm" onclick="removeComponent('+i+')">✕</button></div>';
+ }).join("");
+ modal('<h2>مكونات شهر '+esc(s.name)+'</h2><p class="mut" style="line-height:1.8">قسّم درجة الشهر كما تريد (مثال: يومي 20 + شفوي 20 + تحريري 60). إن لم يكن المجموع 100 تُحوَّل الدرجة تلقائياً لمقياس 100. اتركها فارغة لإدخال درجة الشهر مباشرة من 100.</p>'
+  +rows
+  +'<div class="row"><input class="grow" id="compNewN" placeholder="مكون جديد: يومي"><input style="width:90px" id="compNewM" type="number" inputmode="numeric" placeholder="الدرجة"><button class="btn ghost" onclick="addComponent()">+ مكون</button></div>'
+  +'<div style="height:12px"></div><div class="row"><button class="btn grow" onclick="saveComponents()">حفظ المكونات</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
+}
+function readComponentsFromForm(){
+ var s=subOf(ui.subjectId),out=[];
+ (s.components||[]).forEach(function(c,i){
+   var n=$("compN"+i),m=$("compM"+i);
+   if(n&&n.value.trim())out.push({id:c.id,name:n.value.trim(),max:+m.value||0});
+ });
+ return out;
+}
+function addComponent(){
+ var s=subOf(ui.subjectId);s.components=readComponentsFromForm();
+ var n=$("compNewN").value.trim(),m=+$("compNewM").value;
+ if(!n||!(m>0))return toast("اكتب اسم المكون ودرجته");
+ s.components.push({id:uid(),name:n,max:m});save();editComponents(s.id);
+}
+function removeComponent(i){var s=subOf(ui.subjectId);s.components=readComponentsFromForm();s.components.splice(i,1);save();editComponents(s.id)}
+function saveComponents(){var s=subOf(ui.subjectId);s.components=readComponentsFromForm();save();closeModal();render();toast("حُفظت المكونات ✅")}
+</script>
+<script>
+/* ===== الشعبة: طلاب / درجات / حضور ===== */
+function openSection(id){ui.sectionId=id;ui.view="section";ui.tab="students";var sec=secOf(id);ui.classId=sec?sec.classId:ui.classId;render();window.scrollTo(0,0)}
+function setTab(t){ui.tab=t;render()}
+function vSection(){
+ var sec=secOf(ui.sectionId);if(!sec)return vClasses();
+ var c=clsOf(sec.classId);
+ var tabs=[["students","👥 الطلاب"],["grades","🔢 الدرجات"],["attendance","✅ الحضور"]].map(function(t){
+   return '<button class="tab'+(ui.tab===t[0]?" on":"")+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>';
+ }).join("");
+ var body=ui.tab==="grades"?vGrades(sec,c):ui.tab==="attendance"?vAttendance(sec,c):vStudents(sec,c);
+ return '<button class="btn ghost sm" onclick="openClass(\''+sec.classId+'\')">→ رجوع لـ'+esc(c?c.name:"الصف")+'</button><div style="height:10px"></div>'
+  +'<div class="card"><h2>'+esc(c?c.name:"")+' — شعبة '+esc(sec.name)+'</h2><div class="mut">'+studentsOf(sec.id).length+' طالب</div></div>'
+  +'<div class="tabs">'+tabs+'</div>'+body;
+}
+function vStudents(sec,c){
+ var list=studentsOf(sec.id).map(function(st,i){
+   var a=absenceCount(st.id),ov=overallStatus(st.id,sec.classId);
+   var pill=ov.status==="ناجح"?"ok":ov.status==="مكمل"?"warn":ov.status==="راسب"?"bad":"";
+   return '<div class="item"><span class="pill">'+(i+1)+'</span><div class="grow"><b>'+esc(st.name)+'</b><div class="mut">'+(st.phone?esc(st.phone)+" • ":"")+'غياب: '+a.absent+(ov.done?' • <span class="pill '+pill+'">'+ov.status+'</span>':"")+'</div></div>'
+   +'<button class="btn ghost sm" onclick="studentResult(\''+st.id+'\')">النتيجة</button>'
+   +'<button class="btn danger sm" onclick="confirmBox(\'حذف الطالب ودرجاته؟\',\'delStudent\',\''+st.id+'\')">حذف</button></div>';
+ }).join("")||'<div class="empty">لا طلاب بعد. أضفهم يدوياً أو استوردهم بالأسفل.</div>';
+ return '<div class="card"><h2>👥 الطلاب</h2>'+list
+  +'<label>اسم طالب جديد</label><input id="stName" placeholder="الاسم الثلاثي">'
+  +'<label>رقم واتساب ولي الأمر (اختياري، بصيغة دولية)</label><input id="stPhone" inputmode="tel" placeholder="9647xxxxxxxxx">'
+  +'<div style="height:10px"></div><button class="btn" onclick="addStudent()">+ إضافة طالب</button></div>'
+  +'<div class="card"><h2>📥 استيراد أسماء</h2>'
+  +'<label>الصق الأسماء (اسم في كل سطر)</label><textarea id="impText" placeholder="علي محمد حسن&#10;فاطمة أحمد علي"></textarea>'
+  +'<div style="height:8px"></div><button class="btn" onclick="importFromText()">استيراد من النص</button>'
+  +'<label>أو من ملف نصي / CSV (ملف Excel احفظه أولاً بصيغة CSV ثم ارفعه هنا)</label>'
+  +'<input type="file" accept=".txt,.csv,text/plain,text/csv" onchange="importFromFile(this)">'
+  +'<label>أو من صورة قائمة</label><input type="file" accept="image/*" onchange="previewImportImage(this)">'
+  +'<div id="impImg"></div>'
+  +'<div class="notice">⚠️ حدّ صريح: قراءة الأسماء من الصورة تلقائياً (OCR) غير متاحة داخل التطبيق دون مكتبة خارجية أو إنترنت، لذلك تظهر الصورة هنا وتكتب/تلصق الأسماء بجانبها في مربع النص أعلاه ثم تضغط «استيراد من النص».</div>'
+  +'</div>';
+}
+function addStudent(){
+ var n=$("stName").value.trim();if(!n)return toast("اكتب اسم الطالب");
+ db.students.push({id:uid(),sectionId:ui.sectionId,name:n,phone:$("stPhone").value.trim()});save();render();toast("أُضيف الطالب ✅");
+}
+function delStudent(id){db.students=db.students.filter(function(s){return s.id!==id});for(var k in db.grades)if(k.indexOf(id+"_")===0)delete db.grades[k];save();render()}
+function parseNames(text){
+ var lines=text.split(/\r?\n/),out=[];
+ lines.forEach(function(line){
+   var first=line.split(/[,;\t]/)[0].trim().replace(/^"|"$/g,"").replace(/^\d+[\.\)\-]\s*/,"").trim();
+   if(!first)return;
+   if(/^(الاسم|اسم الطالب|name)$/i.test(first))return;
+   out.push(first);
+ });
+ return out;
+}
+function importNames(names){
+ if(!names.length)return toast("لم أجد أسماء صالحة");
+ var existing={};studentsOf(ui.sectionId).forEach(function(s){existing[s.name]=1});
+ var added=0;
+ names.forEach(function(n){if(!existing[n]){db.students.push({id:uid(),sectionId:ui.sectionId,name:n,phone:""});existing[n]=1;added++}});
+ save();render();toast("استُورد "+added+" طالب ✅"+(added<names.length?" (تخطيت المكرر)":""));
+}
+function importFromText(){importNames(parseNames($("impText").value))}
+function importFromFile(inp){
+ var f=inp.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){importNames(parseNames(String(r.result||"")))};
+ r.onerror=function(){toast("تعذّرت قراءة الملف")};
+ r.readAsText(f);
+}
+function previewImportImage(inp){
+ var f=inp.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){$("impImg").innerHTML='<img class="preview" src="'+r.result+'" alt="صورة القائمة"><p class="mut">اكتب الأسماء من الصورة في مربع النص أعلاه ثم استوردها.</p>'};
+ r.readAsDataURL(f);
+}
+/* ===== الدرجات ===== */
+function vGrades(sec,c){
+ var subs=subjectsOf(sec.classId);
+ if(!subs.length)return '<div class="card"><div class="empty">أضف مادة أولاً من صفحة الصف.</div></div>';
+ if(!ui.subjectId||!subOf(ui.subjectId)||subOf(ui.subjectId).classId!==sec.classId)ui.subjectId=subs[0].id;
+ var sub=subOf(ui.subjectId);
+ var per=PERIODS.find(function(p){return p.k===ui.period});
+ var useComp=per.month&&sub.components&&sub.components.length;
+ var head='<th class="name">الطالب</th>';
+ if(useComp)sub.components.forEach(function(x){head+="<th>"+esc(x.name)+"<br><span class='mut'>من "+x.max+"</span></th>"});
+ else head+="<th>"+(per.month?"درجة الشهر":"الدرجة")+"<br><span class='mut'>من 100</span></th>";
+ head+="<th>معدل فصل١</th><th>نصف</th><th>معدل فصل٢</th><th>السعي</th><th>نهاية</th><th>النتيجة</th><th>التقدير</th><th>الحالة</th>";
+ var rows=studentsOf(sec.id).map(function(st){
+   var rec=gradeRec(st.id,sub.id),p=rec[ui.period]||{};
+   var cells='<td class="name">'+esc(st.name)+'</td>';
+   if(useComp)sub.components.forEach(function(x){
+     cells+='<td><input type="number" inputmode="decimal" min="0" max="'+x.max+'" value="'+(p[x.id]==null?"":p[x.id])+'" onchange="setGrade(\''+st.id+'\',\''+x.id+'\',this.value,'+x.max+')"></td>';
+   });
+   else cells+='<td><input type="number" inputmode="decimal" min="0" max="100" value="'+(p.total==null?"":p.total)+'" onchange="setGrade(\''+st.id+'\',\'total\',this.value,100)"></td>';
+   var cl=calc(st.id,sub);
+   var pill=cl.status==="ناجح"?"ok":cl.status==="مكمل"?"warn":"";
+   cells+="<td>"+fmt(cl.f1)+"</td><td>"+fmt(cl.mid)+"</td><td>"+fmt(cl.f2)+"</td><td><b>"+fmt(cl.saei)+"</b></td><td>"+fmt(cl.fin)+"</td><td><b>"+fmt(cl.result)+"</b></td><td>"+cl.taqdeer+"</td><td>"+(cl.result==null?"—":'<span class="pill '+pill+'">'+cl.status+"</span>")+"</td>";
+   return "<tr>"+cells+"</tr>";
+ }).join("");
+ return '<div class="card"><h2>🔢 درجات '+esc(sub.name)+'</h2>'
+  +'<label>المادة</label><select onchange="ui.subjectId=this.value;render()">'+subs.map(function(s){return '<option value="'+s.id+'"'+(s.id===sub.id?" selected":"")+'>'+esc(s.name)+'</option>'}).join("")+'</select>'
+  +'<label>الفترة</label><select onchange="ui.period=this.value;render()">'+PERIODS.map(function(p){return '<option value="'+p.k+'"'+(p.k===ui.period?" selected":"")+'>'+p.n+'</option>'}).join("")+'</select>'
+  +'<div class="notice">الحساب: معدل الفصل = متوسط شهريه. <b>السعي السنوي = (معدل الفصل الأول + نصف السنة + معدل الفصل الثاني) ÷ 3</b>. <b>النتيجة النهائية = (السعي + نهاية السنة) ÷ 2</b>. التقريب: النصف فأكثر يُرفع لعدد صحيح. «مكمل» هنا يعني لم يبلغ درجة النجاح في هذه المادة.</div>'
+  +'<div class="tblwrap"><table><tr>'+head+'</tr>'+(rows||'<tr><td colspan="12">لا طلاب</td></tr>')+'</table></div>'
+  +'<p class="mut">تُحفظ الدرجة فور إدخالها وتُحسب النتيجة مباشرة.</p></div>';
+}
+function setGrade(stuId,field,val,max){
+ var rec=gradeRec(stuId,ui.subjectId);
+ if(!rec[ui.period])rec[ui.period]={};
+ if(val===""||val==null)delete rec[ui.period][field];
+ else{
+   var n=+val;
+   if(isNaN(n)||n<0)return toast("درجة غير صالحة");
+   if(n>max){toast("الدرجة أكبر من الحد ("+max+") — صُححت للحد");n=max}
+   rec[ui.period][field]=n;
+ }
+ save();render();
+}
+/* ===== الحضور ===== */
+function attKey(){return ui.attDate+"_"+ui.sectionId+(ui.attLesson?"_"+ui.attLesson:"")}
+function vAttendance(sec,c){
+ var key=attKey(),rec=db.attendance[key]||{};
+ var lim=db.settings.absenceLimit;
+ var rows=studentsOf(sec.id).map(function(st,i){
+   var cur=rec[st.id]||"",a=absenceCount(st.id);
+   var warn=a.absent>=lim?'<span class="pill bad">تجاوز الحد</span>':a.absent>=lim-db.settings.warnBefore&&a.absent>0?'<span class="pill warn">قريب من الحد</span>':"";
+   var btns=Object.keys(ATT).map(function(k){
+     return '<button class="attbtn'+(cur===k?" on-"+k:"")+'" onclick="setAtt(\''+st.id+'\',\''+k+'\')">'+ATT[k]+'</button>';
+   }).join(" ");
+   return '<div class="item"><span class="pill">'+(i+1)+'</span><div class="grow"><b>'+esc(st.name)+'</b> '+warn+'<div class="mut">مجموع الغياب: '+a.absent+' / الحد '+lim+' • تأخر: '+a.late+'</div><div class="row" style="margin-top:6px">'+btns+'</div></div></div>';
+ }).join("")||'<div class="empty">لا طلاب بعد.</div>';
+ var counts={present:0,absent:0,late:0,excused:0};
+ Object.keys(rec).forEach(function(k){if(counts[rec[k]]!=null)counts[rec[k]]++});
+ return '<div class="card"><h2>✅ حضور '+esc(c?c.name:"")+' — شعبة '+esc(sec.name)+'</h2>'
+  +'<div class="grid2"><div><label>اليوم</label><input type="date" value="'+ui.attDate+'" onchange="ui.attDate=this.value;render()"></div>'
+  +'<div><label>الحصة / المادة (اختياري)</label><input value="'+esc(ui.attLesson)+'" placeholder="مثال: الحصة 2 رياضيات" onchange="ui.attLesson=this.value.trim();render()"></div></div>'
+  +'<p class="mut">حاضر '+counts.present+' • غائب '+counts.absent+' • متأخر '+counts.late+' • مجاز '+counts.excused+' — انقر الحالة لكل طالب، ونقرة ثانية على نفس الحالة تلغيها.</p>'
+  +rows
+  +'<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="printAbsence()">🖨️ طباعة سجل الغياب</button><button class="btn ghost" onclick="absenceReport()">📋 سجل غياب الشعبة</button></div></div>';
+}
+function setAtt(stuId,status){
+ var key=attKey();
+ if(!db.attendance[key])db.attendance[key]={};
+ if(db.attendance[key][stuId]===status)delete db.attendance[key][stuId];
+ else db.attendance[key][stuId]=status;
+ save();checkAlerts();render();
+}
+function absenceRows(sec){
+ return studentsOf(sec.id).map(function(st,i){
+   var a=absenceCount(st.id);
+   return {i:i+1,name:st.name,absent:a.absent,late:a.late,state:a.absent>=db.settings.absenceLimit?"تجاوز الحد":a.absent>=db.settings.absenceLimit-db.settings.warnBefore&&a.absent>0?"قريب من الحد":"ضمن الحد"};
+ });
+}
+function absenceReport(){
+ var sec=secOf(ui.sectionId),c=clsOf(sec.classId);
+ var rows=absenceRows(sec).map(function(r){return '<tr><td>'+r.i+'</td><td class="name">'+esc(r.name)+'</td><td>'+r.absent+'</td><td>'+r.late+'</td><td>'+r.state+'</td></tr>'}).join("");
+ modal('<h2>سجل غياب '+esc(c?c.name:"")+' — شعبة '+esc(sec.name)+'</h2><p class="mut">حد الغياب المضبوط: '+db.settings.absenceLimit+' (يُغيَّر من الإعدادات)</p><div class="tblwrap"><table><tr><th>#</th><th class="name">الطالب</th><th>غياب</th><th>تأخر</th><th>الحالة</th></tr>'+rows+'</table></div><div style="height:10px"></div><button class="btn ghost" onclick="closeModal()">إغلاق</button>');
+}
+function printAbsence(){
+ var sec=secOf(ui.sectionId),c=clsOf(sec.classId),y=year();
+ var rows=absenceRows(sec).map(function(r){return '<tr><td>'+r.i+'</td><td style="text-align:right">'+esc(r.name)+'</td><td>'+r.absent+'</td><td>'+r.late+'</td><td>'+r.state+'</td></tr>'}).join("");
+ printHtml('<h1>'+esc(y?y.school:"")+'</h1><h2>سجل الغياب — '+esc(c?c.name:"")+' شعبة '+esc(sec.name)+' — '+esc(y?y.name:"")+'</h2><table><tr><th>#</th><th>الطالب</th><th>أيام/حصص الغياب</th><th>التأخر</th><th>الحالة (الحد '+db.settings.absenceLimit+')</th></tr>'+rows+'</table>');
+}
+function printHtml(html){$("printArea").innerHTML=html;window.print()}
+</script>
+<script>
+/* ===== الجدول الأسبوعي ===== */
+function allSections(){
+ var out=[];classesOfYear().forEach(function(c){sectionsOf(c.id).forEach(function(s){out.push({sec:s,cls:c})})});return out;
+}
+function vSchedule(){
+ var all=allSections();
+ if(!all.length)return '<div class="card"><div class="empty">أنشئ صفاً وشعبة أولاً من «الصفوف».</div></div>';
+ if(!ui.schedSection||!secOf(ui.schedSection))ui.schedSection=all[0].sec.id;
+ var sec=secOf(ui.schedSection);
+ var days=[0,1,2,3,4,6]; /* الأحد-الخميس + السبت */
+ var head="<th>الحصة</th>"+days.map(function(d){return "<th>"+DAYS[d]+"</th>"}).join("");
+ var rows="";
+ for(var p=1;p<=7;p++){
+   rows+="<tr><th>"+p+"</th>";
+   days.forEach(function(d){
+     var e=db.schedule.find(function(s){return s.sectionId===sec.id&&s.day===d&&s.period===p});
+     var sub=e?subOf(e.subjectId):null;
+     rows+='<td class="'+(sub?"filled":"")+'" onclick="editSlot('+d+','+p+')">'+(sub?esc(sub.name):'<span class="mut">+</span>')+"</td>";
+   });
+   rows+="</tr>";
+ }
+ return '<div class="card"><h2>🗓️ الجدول الأسبوعي</h2>'
+  +'<label>الشعبة</label><select onchange="ui.schedSection=this.value;render()">'+all.map(function(x){return '<option value="'+x.sec.id+'"'+(x.sec.id===sec.id?" selected":"")+'>'+esc(x.cls.name)+" — شعبة "+esc(x.sec.name)+'</option>'}).join("")+'</select>'
+  +'<p class="mut">انقر أي خانة لتعيين المادة أو تغييرها أو مسحها.</p>'
+  +'<div class="tblwrap"><table class="sched"><tr>'+head+'</tr>'+rows+'</table></div>'
+  +'<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="printSchedule()">🖨️ طباعة الجدول</button></div></div>'
+  +'<div class="card"><h2>📋 تقرير اليوم ('+DAYS[new Date().getDay()]+')</h2>'+todayLessonsHtml()+'</div>';
+}
+function editSlot(day,period){
+ var sec=secOf(ui.schedSection),subs=subjectsOf(sec.classId);
+ if(!subs.length)return toast("أضف مواد الصف أولاً");
+ var cur=db.schedule.find(function(s){return s.sectionId===sec.id&&s.day===day&&s.period===period});
+ modal('<h2>'+DAYS[day]+' — الحصة '+period+'</h2><label>المادة</label><select id="slotSub">'
+  +subs.map(function(s){return '<option value="'+s.id+'"'+(cur&&cur.subjectId===s.id?" selected":"")+'>'+esc(s.name)+'</option>'}).join("")
+  +'</select><div style="height:12px"></div><div class="row"><button class="btn grow" onclick="saveSlot('+day+','+period+')">حفظ</button>'
+  +(cur?'<button class="btn danger" onclick="clearSlot('+day+','+period+')">مسح الخانة</button>':"")
+  +'<button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
+}
+function saveSlot(day,period){
+ var subId=$("slotSub").value;
+ db.schedule=db.schedule.filter(function(s){return !(s.sectionId===ui.schedSection&&s.day===day&&s.period===period)});
+ db.schedule.push({id:uid(),sectionId:ui.schedSection,day:day,period:period,subjectId:subId});
+ save();closeModal();render();toast("حُفظت الحصة ✅");
+}
+function clearSlot(day,period){
+ db.schedule=db.schedule.filter(function(s){return !(s.sectionId===ui.schedSection&&s.day===day&&s.period===period)});
+ save();closeModal();render();
+}
+function printSchedule(){
+ var sec=secOf(ui.schedSection),c=clsOf(sec.classId),y=year(),days=[0,1,2,3,4,6];
+ var head="<th>الحصة</th>"+days.map(function(d){return "<th>"+DAYS[d]+"</th>"}).join(""),rows="";
+ for(var p=1;p<=7;p++){rows+="<tr><th>"+p+"</th>";days.forEach(function(d){
+   var e=db.schedule.find(function(s){return s.sectionId===sec.id&&s.day===d&&s.period===p});
+   rows+="<td>"+(e&&subOf(e.subjectId)?esc(subOf(e.subjectId).name):"")+"</td>";
+ });rows+="</tr>"}
+ printHtml('<h1>'+esc(y?y.school:"")+'</h1><h2>الجدول الأسبوعي — '+esc(c?c.name:"")+' شعبة '+esc(sec.name)+'</h2><table><tr>'+head+'</tr>'+rows+'</table>');
+}
+/* ===== الامتحانات ===== */
+function vExams(){
+ var all=allSections();
+ var list=db.exams.slice().sort(function(a,b){return (a.date||"")<(b.date||"")?-1:1}).map(function(ex){
+   var sec=secOf(ex.sectionId),c=sec?clsOf(sec.classId):null,sub=subOf(ex.subjectId);
+   var total=(ex.questions||[]).reduce(function(a,q){return a+(+q.mark||0)},0);
+   return '<div class="item"><div class="grow"><b>'+esc(ex.title)+'</b><div class="mut">'+esc(sub?sub.name:"")+" • "+esc(c?c.name:"")+" شعبة "+esc(sec?sec.name:"")+" • "+esc(ex.date||"بلا تاريخ")+" • "+(ex.questions||[]).length+" سؤال ("+total+" درجة)</div></div>"
+   +'<button class="btn sm" onclick="openExam(\''+ex.id+'\')">فتح</button>'
+   +'<button class="btn danger sm" onclick="confirmBox(\'حذف الامتحان؟\',\'delExam\',\''+ex.id+'\')">حذف</button></div>';
+ }).join("")||'<div class="empty">لا امتحانات بعد.</div>';
+ var secOpts=all.map(function(x){return '<option value="'+x.sec.id+'">'+esc(x.cls.name)+" — شعبة "+esc(x.sec.name)+'</option>'}).join("");
+ return '<div class="card"><h2>📝 الامتحانات</h2>'+list+'</div>'
+  +'<div class="card"><h2>+ امتحان جديد</h2>'
+  +(all.length?'<label>العنوان</label><input id="exTitle" placeholder="مثال: امتحان الشهر الأول">'
+   +'<label>الشعبة</label><select id="exSection" onchange="fillExamSubjects()">'+secOpts+'</select>'
+   +'<label>المادة</label><select id="exSubject"></select>'
+   +'<label>التاريخ</label><input id="exDate" type="date" value="'+todayStr()+'">'
+   +'<div style="height:10px"></div><button class="btn" onclick="addExam()">إنشاء الامتحان</button>'
+   :'<div class="empty">أنشئ صفاً وشعبة ومادة أولاً.</div>')
+  +'</div>';
+}
+function fillExamSubjects(){
+ var sel=$("exSection"),out=$("exSubject");if(!sel||!out)return;
+ var sec=secOf(sel.value);if(!sec)return;
+ out.innerHTML=subjectsOf(sec.classId).map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")||'<option value="">لا مواد</option>';
+}
+function addExam(){
+ var t=$("exTitle").value.trim();if(!t)return toast("اكتب عنوان الامتحان");
+ var subId=$("exSubject").value;if(!subId)return toast("أضف مادة للصف أولاً");
+ var ex={id:uid(),title:t,sectionId:$("exSection").value,subjectId:subId,date:$("exDate").value,questions:[]};
+ db.exams.push(ex);save();checkAlerts();openExam(ex.id);
+}
+function delExam(id){db.exams=db.exams.filter(function(e){return e.id!==id});save();render()}
+function openExam(id){ui.examId=id;ui.view="exams";renderExamDetail();window.scrollTo(0,0)}
+function renderExamDetail(){
+ renderNav();
+ var ex=db.exams.find(function(e){return e.id===ui.examId});
+ if(!ex){ui.view="exams";return render()}
+ var sec=secOf(ex.sectionId),c=sec?clsOf(sec.classId):null,sub=subOf(ex.subjectId);
+ var total=ex.questions.reduce(function(a,q){return a+(+q.mark||0)},0);
+ var qs=ex.questions.map(function(q,i){
+   return '<div class="item"><span class="pill">'+(i+1)+'</span><div class="grow" style="white-space:pre-wrap">'+esc(q.text)+'</div><span class="pill warn">'+q.mark+' درجة</span><button class="btn danger sm" onclick="delQuestion('+i+')">✕</button></div>';
+ }).join("")||'<div class="empty">لا أسئلة بعد. أضف سؤالاً يدوياً أو بقالب مساعد بالأسفل.</div>';
+ $("app").innerHTML='<button class="btn ghost sm" onclick="go(\'exams\')">→ رجوع للامتحانات</button><div style="height:10px"></div>'
+  +'<div class="card"><h2>📝 '+esc(ex.title)+'</h2><div class="mut">'+esc(sub?sub.name:"")+" • "+esc(c?c.name:"")+" شعبة "+esc(sec?sec.name:"")+" • "+esc(ex.date||"")+" • المجموع "+total+" درجة</div>"+qs
+  +'<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="printExam()">🖨️ طباعة الامتحان</button></div></div>'
+  +'<div class="card"><h2>+ إضافة سؤال</h2>'
+  +'<label>نص السؤال</label><textarea id="qText" placeholder="اكتب السؤال هنا"></textarea>'
+  +'<label>الدرجة</label><input id="qMark" type="number" inputmode="decimal" value="10">'
+  +'<div style="height:10px"></div><button class="btn" onclick="addQuestion()">إضافة السؤال</button>'
+  +'<h3 style="margin-top:18px">✍️ مساعدة صياغة (قوالب محلية)</h3>'
+  +'<label>نوع السؤال</label><select id="tplType"><option value="mcq">اختيار من متعدد</option><option value="tf">صح / خطأ</option><option value="why">علّل</option><option value="list">عدّد</option><option value="essay">مقالي / اشرح</option><option value="fill">أكمل الفراغ</option></select>'
+  +'<label>الموضوع</label><input id="tplTopic" placeholder="مثال: جمع الكسور">'
+  +'<div style="height:8px"></div><button class="btn ghost" onclick="useTemplate()">صياغة قالب في مربع السؤال</button>'
+  +'<p class="mut">القالب بداية جاهزة للتعديل بيدك، وليس توليداً ذكياً من الإنترنت.</p>'
+  +'<h3 style="margin-top:18px">🖼️ من صورة / ملف</h3>'
+  +'<input type="file" accept="image/*,.txt" onchange="previewExamFile(this)"><div id="exFilePrev"></div>'
+  +'<div class="notice">⚠️ حدّ صريح: استخراج الأسئلة من الصورة تلقائياً (OCR) غير متاح محلياً دون مكتبة خارجية. تظهر الصورة/النص هنا وتنقل الأسئلة يدوياً لمربع السؤال. ملف txt يظهر نصه لت نسخه.</div>'
+  +'</div>';
+}
+function addQuestion(){
+ var t=$("qText").value.trim(),m=+$("qMark").value;
+ if(!t)return toast("اكتب نص السؤال");if(!(m>0))return toast("اكتب درجة السؤال");
+ var ex=db.exams.find(function(e){return e.id===ui.examId});
+ ex.questions.push({text:t,mark:m});save();renderExamDetail();toast("أُضيف السؤال ✅");
+}
+function delQuestion(i){var ex=db.exams.find(function(e){return e.id===ui.examId});ex.questions.splice(i,1);save();renderExamDetail()}
+function useTemplate(){
+ var type=$("tplType").value,topic=$("tplTopic").value.trim()||"……";
+ var tpl={
+  mcq:"اختر الإجابة الصحيحة: ما المقصود بـ«"+topic+"»؟\nأ) ……\nب) ……\nج) ……\nد) ……",
+  tf:"ضع علامة (✓) أمام العبارة الصحيحة و(✗) أمام الخاطئة:\nيُعدّ «"+topic+"» من …… (   )",
+  why:"علّل: لماذا يُعدّ «"+topic+"» مهماً؟ اذكر سببين.",
+  list:"عدّد عناصر/خطوات «"+topic+"» مع شرح مختصر لكل عنصر.",
+  essay:"اشرح بالتفصيل موضوع «"+topic+"» مع ذكر مثال تطبيقي.",
+  fill:"أكمل الفراغ بالكلمة المناسبة:\nيُعرَّف «"+topic+"» بأنه ……………………"
+ };
+ $("qText").value=tpl[type]||"";$("qText").focus();toast("القالب جاهز — عدّله ثم أضف السؤال");
+}
+function previewExamFile(inp){
+ var f=inp.files[0];if(!f)return;
+ var r=new FileReader();
+ if(f.type.indexOf("image")===0){
+   r.onload=function(){$("exFilePrev").innerHTML='<img class="preview" src="'+r.result+'" alt="صورة الامتحان"><p class="mut">انقل الأسئلة من الصورة يدوياً لمربع السؤال أعلاه.</p>'};
+   r.readAsDataURL(f);
+ }else{
+   r.onload=function(){$("exFilePrev").innerHTML='<label>نص الملف (انسخ منه)</label><textarea readonly>'+esc(String(r.result||""))+'</textarea>'};
+   r.readAsText(f);
+ }
+}
+function printExam(){
+ var ex=db.exams.find(function(e){return e.id===ui.examId});
+ var sec=secOf(ex.sectionId),c=sec?clsOf(sec.classId):null,sub=subOf(ex.subjectId),y=year();
+ var total=ex.questions.reduce(function(a,q){return a+(+q.mark||0)},0);
+ var qs=ex.questions.map(function(q,i){
+   return '<p style="margin:14px 0;line-height:1.9"><b>س'+(i+1)+' ('+q.mark+' درجة):</b><br>'+esc(q.text).replace(/\n/g,"<br>")+'</p>';
+ }).join("");
+ printHtml('<h1>'+esc(y?y.school:"")+'</h1><h2>'+esc(ex.title)+' — '+esc(sub?sub.name:"")+' — '+esc(c?c.name:"")+' شعبة '+esc(sec?sec.name:"")+' — '+esc(ex.date||"")+' — المجموع '+total+' درجة</h2><p>اسم الطالب: ……………………………</p>'+qs);
+}
+</script>
+<script>
+/* ===== نتيجة الطالب والمشاركة ===== */
+function studentResultText(st){
+ var sec=secOf(st.sectionId),c=sec?clsOf(sec.classId):null,y=year();
+ var lines=["📋 نتيجة الطالب: "+st.name,(y?y.school+" • ":"")+(c?c.name:"")+" شعبة "+(sec?sec.name:"")+(y?" • "+y.name:""),"————————"];
+ subjectsOf(sec.classId).forEach(function(s){
+   var cl=calc(st.id,s);
+   lines.push(s.name+": سعي "+fmt(cl.saei)+" | نهاية "+fmt(cl.fin)+" | النتيجة "+fmt(cl.result)+" ("+cl.taqdeer+") "+(cl.result==null?"":cl.status));
+ });
+ var ov=overallStatus(st.id,sec.classId);
+ lines.push("————————","الحالة العامة: "+ov.status+(ov.fails?" (مواد لم ينجح فيها: "+ov.fails+")":""));
+ lines.push("الغياب: "+absenceCount(st.id).absent);
+ return lines.join("\n");
+}
+function studentResult(stuId){
+ var st=stuOf(stuId);if(!st)return;
+ var sec=secOf(st.sectionId),c=clsOf(sec.classId);
+ var rows=subjectsOf(sec.classId).map(function(s){
+   var cl=calc(st.id,s);
+   var pill=cl.status==="ناجح"?"ok":cl.status==="مكمل"?"warn":"";
+   return '<tr><td class="name">'+esc(s.name)+'</td><td>'+fmt(cl.f1)+'</td><td>'+fmt(cl.mid)+'</td><td>'+fmt(cl.f2)+'</td><td><b>'+fmt(cl.saei)+'</b></td><td>'+fmt(cl.fin)+'</td><td><b>'+fmt(cl.result)+'</b></td><td>'+cl.taqdeer+'</td><td>'+(cl.result==null?"—":'<span class="pill '+pill+'">'+cl.status+'</span>')+'</td></tr>';
+ }).join("");
+ var ov=overallStatus(st.id,sec.classId);
+ modal('<h2>📋 نتيجة '+esc(st.name)+'</h2><div class="mut">'+esc(c?c.name:"")+' شعبة '+esc(sec.name)+' • الحالة العامة: <b>'+ov.status+'</b>'+(ov.fails?' (لم ينجح في '+ov.fails+' مادة)':'')+' • الغياب: '+absenceCount(st.id).absent+'</div>'
+  +'<div class="tblwrap" style="margin-top:10px"><table><tr><th class="name">المادة</th><th>فصل١</th><th>نصف</th><th>فصل٢</th><th>السعي</th><th>نهاية</th><th>النتيجة</th><th>التقدير</th><th>الحالة</th></tr>'+rows+'</table></div>'
+  +'<p class="mut">ناجح: نجح بكل المواد • مكمل: لم ينجح في مادة أو مادتين • راسب: لم ينجح في أكثر من مادتين.</p>'
+  +'<label>رقم واتساب ولي الأمر (دولي)</label><input id="waPhone" inputmode="tel" value="'+esc(st.phone||"")+'" placeholder="9647xxxxxxxxx">'
+  +'<div class="row" style="margin-top:10px"><button class="btn grow" onclick="sendWhatsApp(\''+st.id+'\')">💬 إرسال واتساب</button>'
+  +'<button class="btn ghost grow" onclick="copyParentLink(\''+st.id+'\')">🔗 رابط ولي الأمر</button></div>'
+  +'<div class="row" style="margin-top:8px"><button class="btn ghost grow" onclick="copyText(studentResultText(stuOf(\''+st.id+'\')))">📋 نسخ النتيجة نصاً</button>'
+  +'<button class="btn ghost grow" onclick="printStudent(\''+st.id+'\')">🖨️ طباعة النتيجة</button></div>'
+  +'<div class="notice">رابط ولي الأمر محلي: النتيجة مضمّنة داخل الرابط نفسه ويفتح عرضاً دون حساب أو خادم. من يملك الرابط يرى النتيجة، فأرسله لولي الأمر فقط. لا يتحدث الرابط تلقائياً إذا غيّرت الدرجات — أنشئ رابطاً جديداً.</div>'
+  +'<button class="btn ghost" onclick="closeModal()">إغلاق</button>');
+}
+function copyText(t){
+ function done(){toast("نُسخ ✅")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t);done()})}
+ else{fallbackCopy(t);done()}
+}
+function fallbackCopy(t){
+ var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta);
+}
+function sendWhatsApp(stuId){
+ var st=stuOf(stuId),phone=($("waPhone").value||"").replace(/[^\d]/g,"");
+ if(phone){st.phone=phone;save()}
+ var text=encodeURIComponent(studentResultText(st));
+ var url=phone?"https://wa.me/"+phone+"?text="+text:"https://wa.me/?text="+text;
+ logMail("out","💬 نتيجة واتساب — "+st.name,studentResultText(st));
+ window.open(url,"_blank");
+}
+function b64urlEncode(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64urlDecode(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)))}
+function copyParentLink(stuId){
+ var st=stuOf(stuId),sec=secOf(st.sectionId),c=clsOf(sec.classId),y=year();
+ var data={n:st.name,school:y?y.school:"",year:y?y.name:"",cls:c?c.name:"",sec:sec.name,abs:absenceCount(st.id).absent,
+   ov:overallStatus(st.id,sec.classId).status,
+   rows:subjectsOf(sec.classId).map(function(s){var cl=calc(st.id,s);return[s.name,fmt(cl.saei),fmt(cl.fin),fmt(cl.result),cl.taqdeer,cl.result==null?"—":cl.status]})};
+ var link=location.href.split("#")[0]+"#r="+b64urlEncode(JSON.stringify(data));
+ copyText(link);
+ logMail("out","🔗 رابط ولي أمر — "+st.name,"أُنشئ رابط نتيجة محلي للطالب "+st.name);
+ toast("نُسخ رابط ولي الأمر ✅ الصقه في واتساب");
+}
+function showParentResult(data){
+ document.querySelector("header").style.display="none";
+ $("bottomNav").style.display="none";$("fab").style.display="none";
+ var rows=data.rows.map(function(r){return '<tr><td class="name">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><b>'+esc(r[3])+'</b></td><td>'+esc(r[4])+'</td><td>'+esc(r[5])+'</td></tr>'}).join("");
+ $("app").innerHTML='<div class="card" style="margin-top:20px"><h2>📋 نتيجة الطالب: '+esc(data.n)+'</h2>'
+  +'<div class="mut">'+esc(data.school)+' • '+esc(data.cls)+' شعبة '+esc(data.sec)+' • '+esc(data.year)+'</div>'
+  +'<div class="tblwrap" style="margin-top:10px"><table><tr><th class="name">المادة</th><th>السعي</th><th>نهاية السنة</th><th>النتيجة</th><th>التقدير</th><th>الحالة</th></tr>'+rows+'</table></div>'
+  +'<p>الحالة العامة: <b>'+esc(data.ov)+'</b> • الغياب: '+esc(data.abs)+'</p>'
+  +'<p class="mut">عرض محلي من رابط أرسله المعلم — درجاتي Ajase</p></div>';
+}
+function printStudent(stuId){
+ var st=stuOf(stuId),sec=secOf(st.sectionId),c=clsOf(sec.classId),y=year();
+ var rows=subjectsOf(sec.classId).map(function(s){var cl=calc(st.id,s);
+   return '<tr><td style="text-align:right">'+esc(s.name)+'</td><td>'+fmt(cl.f1)+'</td><td>'+fmt(cl.mid)+'</td><td>'+fmt(cl.f2)+'</td><td>'+fmt(cl.saei)+'</td><td>'+fmt(cl.fin)+'</td><td>'+fmt(cl.result)+'</td><td>'+cl.taqdeer+'</td><td>'+(cl.result==null?"—":cl.status)+'</td></tr>'}).join("");
+ printHtml('<h1>'+esc(y?y.school:"")+'</h1><h2>نتيجة الطالب: '+esc(st.name)+' — '+esc(c?c.name:"")+' شعبة '+esc(sec.name)+' — '+esc(y?y.name:"")+'</h2>'
+  +'<table><tr><th>المادة</th><th>معدل فصل١</th><th>نصف السنة</th><th>معدل فصل٢</th><th>السعي</th><th>نهاية السنة</th><th>النتيجة</th><th>التقدير</th><th>الحالة</th></tr>'+rows+'</table>'
+  +'<p>الحالة العامة: <b>'+overallStatus(st.id,sec.classId).status+'</b> — الغياب: '+absenceCount(st.id).absent+'</p>');
+}
+/* ===== التقارير ===== */
+function vReports(){
+ var all=allSections();
+ if(!all.length)return '<div class="card"><div class="empty">أنشئ صفاً وشعبة وطلاباً أولاً.</div></div>';
+ if(!ui.repSection||!secOf(ui.repSection))ui.repSection=all[0].sec.id;
+ var sec=secOf(ui.repSection),c=clsOf(sec.classId),subs=subjectsOf(sec.classId);
+ if(!ui.repSubject||!subOf(ui.repSubject)||subOf(ui.repSubject).classId!==sec.classId)ui.repSubject=subs.length?subs[0].id:null;
+ var sub=ui.repSubject?subOf(ui.repSubject):null;
+ var statsHtml="",tableHtml="";
+ if(sub){
+   var results=studentsOf(sec.id).map(function(st){return{st:st,cl:calc(st.id,sub)}});
+   var vals=results.map(function(r){return r.cl.result}).filter(function(x){return x!=null});
+   var passN=vals.filter(function(x){return rIraq(x)>=db.settings.passMark}).length;
+   var avg=vals.length?vals.reduce(function(a,b){return a+b},0)/vals.length:null;
+   statsHtml='<div class="grid3"><div class="stat"><b>'+fmt(avg)+'</b>متوسط النتيجة</div>'
+    +'<div class="stat"><b>'+(vals.length?fmt(Math.max.apply(null,vals)):"—")+'</b>أعلى درجة</div>'
+    +'<div class="stat"><b>'+(vals.length?fmt(Math.min.apply(null,vals)):"—")+'</b>أدنى درجة</div></div><div style="height:10px"></div>'
+    +'<div class="grid2"><div class="stat"><b>'+passN+" / "+vals.length+'</b>ناجح في المادة</div>'
+    +'<div class="stat"><b>'+(vals.length?Math.round(passN/vals.length*100)+"٪":"—")+'</b>نسبة النجاح</div></div>';
+   tableHtml='<div class="tblwrap" style="margin-top:12px"><table><tr><th>#</th><th class="name">الطالب</th><th>شهر١</th><th>شهر٢</th><th>فصل١</th><th>نصف</th><th>شهر١</th><th>شهر٢</th><th>فصل٢</th><th>السعي</th><th>نهاية</th><th>النتيجة</th><th>التقدير</th><th>الحالة</th></tr>'
+    +results.map(function(r,i){var cl=r.cl;
+      return '<tr><td>'+(i+1)+'</td><td class="name">'+esc(r.st.name)+'</td><td>'+fmt(cl.m1)+'</td><td>'+fmt(cl.m2)+'</td><td>'+fmt(cl.f1)+'</td><td>'+fmt(cl.mid)+'</td><td>'+fmt(cl.m3)+'</td><td>'+fmt(cl.m4)+'</td><td>'+fmt(cl.f2)+'</td><td><b>'+fmt(cl.saei)+'</b></td><td>'+fmt(cl.fin)+'</td><td><b>'+fmt(cl.result)+'</b></td><td>'+cl.taqdeer+'</td><td>'+(cl.result==null?"—":cl.status)+'</td></tr>'}).join("")
+    +'</table></div>';
+ }
+ var stuOpts=studentsOf(sec.id).map(function(st){return '<option value="'+st.id+'">'+esc(st.name)+'</option>'}).join("");
+ return '<div class="card"><h2>📊 التقارير — كشف درجات وإحصائيات</h2>'
+  +'<label>الشعبة</label><select onchange="ui.repSection=this.value;ui.repSubject=null;render()">'+all.map(function(x){return '<option value="'+x.sec.id+'"'+(x.sec.id===sec.id?" selected":"")+'>'+esc(x.cls.name)+" — شعبة "+esc(x.sec.name)+'</option>'}).join("")+'</select>'
+  +'<label>المادة</label><select onchange="ui.repSubject=this.value;render()">'+subs.map(function(s){return '<option value="'+s.id+'"'+(sub&&s.id===sub.id?" selected":"")+'>'+esc(s.name)+'</option>'}).join("")+'</select>'
+  +(sub?statsHtml+tableHtml:'<div class="empty">لا مواد في هذا الصف.</div>')
+  +'<div class="row" style="margin-top:12px"><button class="btn" onclick="printKashf()">🖨️ طباعة / PDF (A4)</button>'
+  +'<button class="btn ghost" onclick="exportCSV()">⬇️ CSV</button><button class="btn ghost" onclick="exportExcel()">⬇️ Excel</button></div>'
+  +'<p class="mut">للطباعة PDF اختر «حفظ كـ PDF» من نافذة الطباعة.</p></div>'
+  +'<div class="card"><h2>📋 نتيجة طالب</h2><label>الطالب</label><select id="repStudent">'+stuOpts+'</select>'
+  +'<div style="height:10px"></div><button class="btn" onclick="studentResult(document.getElementById(\'repStudent\').value)">عرض النتيجة والمشاركة</button></div>';
+}
+function kashfData(){
+ var sec=secOf(ui.repSection),sub=subOf(ui.repSubject);
+ var head=["#","الطالب","شهر1 فصل1","شهر2 فصل1","معدل فصل1","نصف السنة","شهر1 فصل2","شهر2 فصل2","معدل فصل2","السعي","نهاية السنة","النتيجة","التقدير","الحالة"];
+ var rows=studentsOf(sec.id).map(function(st,i){var cl=calc(st.id,sub);
+   return[i+1,st.name,fmt(cl.m1),fmt(cl.m2),fmt(cl.f1),fmt(cl.mid),fmt(cl.m3),fmt(cl.m4),fmt(cl.f2),fmt(cl.saei),fmt(cl.fin),fmt(cl.result),cl.taqdeer,cl.result==null?"—":cl.status]});
+ return{sec:sec,sub:sub,head:head,rows:rows};
+}
+function printKashf(){
+ if(!ui.repSubject)return toast("اختر مادة أولاً");
+ var d=kashfData(),c=clsOf(d.sec.classId),y=year();
+ var rows=d.rows.map(function(r){return "<tr>"+r.map(function(x,i){return '<td'+(i===1?' style="text-align:right"':"")+">"+esc(x)+"</td>"}).join("")+"</tr>"}).join("");
+ printHtml('<h1>'+esc(y?y.school:"")+'</h1><h2>كشف درجات '+esc(d.sub.name)+' — '+esc(c?c.name:"")+' شعبة '+esc(d.sec.name)+' — '+esc(y?y.name:"")+'</h2>'
+  +'<table><tr>'+d.head.map(function(h){return "<th>"+esc(h)+"</th>"}).join("")+'</tr>'+rows+'</table>');
+}
+function download(name,content,type){
+ var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function exportCSV(){
+ if(!ui.repSubject)return toast("اختر مادة أولاً");
+ var d=kashfData();
+ var csv="\ufeff"+[d.head].concat(d.rows).map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
+ download("kashf-"+d.sub.name+".csv",csv,"text/csv;charset=utf-8");toast("نُزّل ملف CSV ✅");
+}
+function exportExcel(){
+ if(!ui.repSubject)return toast("اختر مادة أولاً");
+ var d=kashfData();
+ var html='<html dir="rtl"><head><meta charset="UTF-8"></head><body><table border="1"><tr>'+d.head.map(function(h){return "<th>"+esc(h)+"</th>"}).join("")+"</tr>"
+  +d.rows.map(function(r){return "<tr>"+r.map(function(x){return "<td>"+esc(x)+"</td>"}).join("")+"</tr>"}).join("")+"</table></body></html>";
+ download("kashf-"+d.sub.name+".xls","\ufeff"+html,"application/vnd.ms-excel;charset=utf-8");toast("نُزّل ملف Excel ✅");
+}
+</script>
+<script>
+/* ===== الإعدادات ===== */
+function vSettings(){
+ var s=db.settings;
+ return '<div class="card"><h2>⚙️ الإعدادات</h2>'
+  +'<label>درجة النجاح</label><input id="setPass" type="number" inputmode="numeric" value="'+s.passMark+'">'
+  +'<label>حد الغياب (عدد المرات)</label><input id="setAbs" type="number" inputmode="numeric" value="'+s.absenceLimit+'">'
+  +'<label>التنبيه قبل بلوغ الحد بـ (عدد المرات)</label><input id="setWarn" type="number" inputmode="numeric" value="'+s.warnBefore+'">'
+  +'<div style="height:10px"></div><button class="btn" onclick="saveSettings()">حفظ الإعدادات</button></div>'
+  +'<div class="card"><h2>💾 النسخة الاحتياطية</h2><p class="mut" style="line-height:1.8">بياناتك على هذا الجهاز فقط. صدّر نسخة JSON واحفظها بمكان آمن، واستوردها عند تغيير الهاتف. الاستيراد يستبدل البيانات الحالية.</p>'
+  +'<div class="row"><button class="btn" onclick="exportBackup()">⬇️ تصدير نسخة احتياطية</button></div>'
+  +'<label>استيراد نسخة احتياطية</label><input type="file" accept=".json,application/json" onchange="importBackup(this)"></div>'
+  +'<div class="card"><h2>🧪 البيانات التجريبية</h2><p class="mut">تضيف سنة وصفاً وشعبة وطلاباً ودرجات للتجربة. لا تحذف بياناتك الحالية.</p>'
+  +'<button class="btn acc" onclick="demoData()">بيانات تجريبية</button></div>'
+  +'<div class="card"><h2>🗑️ حذف البيانات</h2><p class="mut">يحذف كل السنوات والصفوف والطلاب والدرجات نهائياً من هذا الجهاز.</p>'
+  +'<button class="btn danger" onclick="confirmBox(\'حذف كل البيانات نهائياً؟ لا يمكن التراجع. صدّر نسخة احتياطية أولاً إن احتجتها.\',\'wipeAll\',\'\')">حذف كل البيانات</button></div>'
+  +'<div class="card"><h2>حول التطبيق</h2><p class="mut" style="line-height:1.9">درجاتي Ajase — نسخة اختبار 0.1<br>بلا حساب ولا اشتراك ولا دفع. يعمل دون إنترنت، وبياناتك لا تغادر جهازك.</p></div>';
+}
+function saveSettings(){
+ var p=+$("setPass").value,a=+$("setAbs").value,w=+$("setWarn").value;
+ if(!(p>0&&p<=100))return toast("درجة نجاح غير صالحة");
+ if(!(a>0))return toast("حد غياب غير صالح");
+ db.settings={passMark:p,absenceLimit:a,warnBefore:Math.max(0,w||0)};
+ save();checkAlerts();render();toast("حُفظت الإعدادات ✅");
+}
+function exportBackup(){
+ download("darajati-ajase-backup-"+todayStr()+".json",JSON.stringify(db,null,2),"application/json");
+ logMail("out","💾 نسخة احتياطية","صُدّرت نسخة احتياطية بتاريخ "+todayStr());
+ toast("نُزّلت النسخة الاحتياطية ✅");
+}
+function importBackup(inp){
+ var f=inp.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+   try{
+     var d=JSON.parse(String(r.result));
+     if(!d||!Array.isArray(d.years)||!Array.isArray(d.students))throw new Error("bad");
+     var b=defDB();for(var k in b)if(d[k]===undefined)d[k]=b[k];
+     db=d;save();ui.view="home";render();toast("استُوردت النسخة الاحتياطية ✅");
+   }catch(e){toast("ملف غير صالح — لم يتغير شيء")}
+ };
+ r.readAsText(f);
+}
+function wipeAll(){db=defDB();save();ui={view:"home",classId:null,sectionId:null,subjectId:null,tab:"students",period:"f1m1",attDate:todayStr(),attLesson:"",schedSection:null,repSection:null,repSubject:null,examId:null,studentId:null};render();toast("حُذفت كل البيانات")}
+/* ===== البريد المحلي ===== */
+function vInbox(){
+ function item(m){
+   return '<div class="item"><span>'+(m.dir==="in"?"📥":"📤")+'</span><div class="grow"><b>'+esc(m.title)+'</b>'+(m.dir==="in"&&!m.read?' <span class="pill warn">جديد</span>':"")
+    +'<div class="mut" style="white-space:pre-wrap">'+esc(m.body)+'</div><div class="mut">'+new Date(m.ts).toLocaleString("ar")+'</div></div>'
+    +(m.dir==="in"&&!m.read?'<button class="btn ghost sm" onclick="markRead(\''+m.id+'\')">قرأتها</button>':"")
+    +'<button class="btn danger sm" onclick="delMail(\''+m.id+'\')">✕</button></div>';
+ }
+ var inbox=db.inbox.filter(function(m){return m.dir==="in"}),outbox=db.inbox.filter(function(m){return m.dir==="out"});
+ return '<div class="card"><h2>📥 البريد الوارد (تنبيهات داخل التطبيق)</h2><p class="mut">تنبيهات الغياب والامتحانات القريبة تظهر هنا، دون إنترنت أو بريد حقيقي.</p>'
+  +(inbox.map(item).join("")||'<div class="empty">لا تنبيهات.</div>')
+  +(inbox.length?'<button class="btn ghost sm" onclick="markAllRead()">تعليم الكل كمقروء</button>':"")+'</div>'
+  +'<div class="card"><h2>📤 البريد الصادر</h2><p class="mut">سجل ما أرسلته: نتائج واتساب وروابط أولياء الأمور والنسخ الاحتياطية.</p>'
+  +(outbox.map(item).join("")||'<div class="empty">لم ترسل شيئاً بعد.</div>')+'</div>';
+}
+function markRead(id){var m=db.inbox.find(function(x){return x.id===id});if(m)m.read=true;save();render()}
+function markAllRead(){db.inbox.forEach(function(m){m.read=true});save();render()}
+function delMail(id){db.inbox=db.inbox.filter(function(m){return m.id!==id});save();render()}
+/* ===== المساعد الذكي المحلي ===== */
+var chatLog=[];
+function openAssistant(){
+ modal('<h2>🤖 المساعد الذكي</h2><p class="mut">يعمل محلياً من بياناتك دون إنترنت. جرّب: «نتيجة علي» • «غياب فاطمة» • «أعلى درجة» • «كم طالب» • «كيف أضيف درجات؟»</p>'
+  +'<div class="chat" id="chatBox"></div>'
+  +'<div class="row"><input id="chatIn" class="grow" placeholder="اكتب سؤالك…" onkeydown="if(event.key===\'Enter\')askAssistant()"><button class="btn" onclick="askAssistant()">اسأل</button></div>'
+  +'<div style="height:8px"></div><button class="btn ghost" onclick="closeModal()">إغلاق</button>');
+ drawChat();
+}
+function drawChat(){
+ var box=$("chatBox");if(!box)return;
+ box.innerHTML=chatLog.map(function(m){return '<div class="msg '+(m.who==="me"?"me":"bot")+'">'+esc(m.text)+'</div>'}).join("")
+  ||'<div class="msg bot">أهلاً! اسألني عن طالب أو درجة أو غياب، أو عن خطوات أي عمل بالتطبيق.</div>';
+ box.scrollTop=box.scrollHeight;
+}
+function askAssistant(){
+ var inp=$("chatIn"),q=inp.value.trim();if(!q)return;
+ chatLog.push({who:"me",text:q});inp.value="";
+ chatLog.push({who:"bot",text:assistantAnswer(q)});drawChat();
+}
+function findStudents(q){
+ var words=q.replace(/[؟?،,.]/g," ").split(/\s+/).filter(function(w){return w.length>=2});
+ var stop={"نتيجة":1,"درجة":1,"درجات":1,"غياب":1,"كم":1,"الطالب":1,"طالب":1,"ما":1,"هي":1,"هو":1,"عن":1,"في":1,"أعلى":1,"اعلى":1};
+ var keys=words.filter(function(w){return !stop[w]});
+ if(!keys.length)return[];
+ return db.students.filter(function(st){return keys.some(function(k){return st.name.indexOf(k)>=0})});
+}
+function assistantAnswer(q){
+ var has=function(){for(var i=0;i<arguments.length;i++)if(q.indexOf(arguments[i])>=0)return true;return false};
+ if(has("كيف أضيف طالب","اضافة طالب","إضافة طالب","استيراد"))return "لإضافة طلاب: الصفوف ← افتح الصف ← افتح الشعبة ← تبويب «الطلاب». هناك إضافة يدوية، ولصق أسماء، ورفع ملف txt/CSV، وصورة قائمة تكتب الأسماء بجانبها (قراءة الصورة تلقائياً غير متاحة محلياً).";
+ if(has("كيف أضيف درجات","ادخال درجات","إدخال الدرجات","أدخل الدرجات","اضيف درجات"))return "لإدخال الدرجات: الصفوف ← الصف ← الشعبة ← تبويب «الدرجات»، اختر المادة والفترة (شهر/نصف سنة/نهاية سنة) واكتب الدرجة؛ تُحفظ وتُحسب المعدلات والسعي والنتيجة مباشرة.";
+ if(has("مكونات","يومي","شفوي","تحريري"))return "لتقسيم درجة الشهر: الصفوف ← الصف ← بجانب المادة اضغط «المكونات» وحدد الأسماء والدرجات (مثال يومي 20 + شفوي 20 + تحريري 60). إن لم يكن المجموع 100 تُحوَّل الدرجة لمقياس 100 تلقائياً.";
+ if(has("سعي","حساب","النتيجة النهائية","كيف تحسب"))return "الحساب بالنظام العراقي:\n• معدل الفصل = متوسط شهريه\n• السعي السنوي = (معدل الفصل الأول + نصف السنة + معدل الفصل الثاني) ÷ 3\n• النتيجة النهائية = (السعي + نهاية السنة) ÷ 2\n• التقريب: النصف فأكثر يُرفع.";
+ if(has("نسخة احتياطية","نسخ احتياطي","تصدير"))return "من «الإعدادات» صدّر نسخة احتياطية JSON واحفظها بمكان آمن، واستوردها من نفس المكان عند تغيير الهاتف. كشف الدرجات يُصدَّر CSV/Excel من «التقارير».";
+ if(has("واتساب","ولي الأمر","ولي الامر"))return "من نتيجة الطالب (الطلاب ← النتيجة، أو التقارير ← نتيجة طالب) اضغط «إرسال واتساب» أو «رابط ولي الأمر» لنسخ رابط محلي يفتح النتيجة دون حساب.";
+ if(has("حضور","تسجيل الغياب")&&has("كيف"))return "لتسجيل الحضور: الصفوف ← الصف ← الشعبة ← تبويب «الحضور»، اختر اليوم والحصة وانقر حاضر/غائب/متأخر/مجاز لكل طالب. حد الغياب والتنبيه قبله من «الإعدادات».";
+ if(has("جدول")&&has("كيف"))return "من «الجدول» اختر الشعبة وانقر أي خانة لتعيين المادة. تقرير حصص اليوم يظهر بالرئيسية وأسفل الجدول.";
+ if(has("امتحان")&&has("كيف","أضيف","اضيف"))return "من «الامتحانات» أنشئ امتحاناً ثم أضف أسئلته ودرجاتها، أو استعمل قوالب الصياغة المحلية، أو ارفع صورة/ملفاً وانقل الأسئلة يدوياً بجانبه.";
+ if(has("كم طالب","عدد الطلاب")){
+   var all=allSections(),n=0;all.forEach(function(x){n+=studentsOf(x.sec.id).length});
+   return "عندك "+n+" طالب في "+all.length+" شعبة و"+classesOfYear().length+" صف بالسنة الحالية.";
+ }
+ if(has("أعلى","اعلى","الأول","الاول")){
+   var best=null;
+   db.students.forEach(function(st){
+     var sec=secOf(st.sectionId);if(!sec)return;
+     subjectsOf(sec.classId).forEach(function(s){var cl=calc(st.id,s);
+       if(cl.result!=null&&(!best||cl.result>best.val))best={val:cl.result,name:st.name,sub:s.name}});
+   });
+   return best?("أعلى نتيجة: "+best.name+" في "+best.sub+" = "+fmt(best.val)):"لا نتائج نهائية محسوبة بعد — أدخل الدرجات أولاً.";
+ }
+ if(has("ناجحين","نسبة النجاح","كم ناجح")){
+   var done=0,pass=0;
+   db.students.forEach(function(st){var sec=secOf(st.sectionId);if(!sec)return;
+     var ov=overallStatus(st.id,sec.classId);if(ov.done){done++;if(ov.status==="ناجح")pass++}});
+   return done?("الناجحون بكل المواد: "+pass+" من "+done+" طالب لديهم نتائج ("+Math.round(pass/done*100)+"٪)."):"لا نتائج محسوبة بعد.";
+ }
+ var found=findStudents(q);
+ if(found.length){
+   return found.slice(0,3).map(function(st){
+     var sec=secOf(st.sectionId);
+     if(has("غياب"))return st.name+": غاب "+absenceCount(st.id).absent+" مرة (الحد "+db.settings.absenceLimit+")، وتأخر "+absenceCount(st.id).late+" مرة.";
+     var parts=subjectsOf(sec.classId).map(function(s){var cl=calc(st.id,s);
+       return s.name+": نتيجة "+fmt(cl.result)+" (سعي "+fmt(cl.saei)+") "+(cl.result==null?"":cl.status)});
+     return st.name+" — "+overallStatus(st.id,sec.classId).status+"\n"+(parts.join("\n")||"لا مواد بعد.");
+   }).join("\n\n");
+ }
+ if(has("غياب"))return "اكتب اسم الطالب مع كلمة غياب، مثال: «غياب علي». أو افتح تبويب الحضور بالشعبة لسجل الغياب الكامل.";
+ return "لم أفهم السؤال تماماً. جرّب: «نتيجة + اسم الطالب»، «غياب + الاسم»، «أعلى درجة»، «كم طالب»، أو «كيف أضيف درجات؟».";
+}
+/* ===== بيانات تجريبية ===== */
+function demoData(){
+ var y={id:uid(),name:"2026-2027 (تجريبية)",school:"مدرسة القبس الابتدائية للبنات",title:"معلم"};
+ db.years.push(y);db.activeYearId=y.id;
+ var c={id:uid(),yearId:y.id,name:"الخامس الابتدائي"};db.classes.push(c);
+ var math={id:uid(),classId:c.id,name:"الرياضيات",components:[{id:uid(),name:"يومي",max:20},{id:uid(),name:"شفوي",max:20},{id:uid(),name:"تحريري",max:60}]};
+ var arb={id:uid(),classId:c.id,name:"اللغة العربية",components:[]};
+ db.subjects.push(math,arb);
+ var sec={id:uid(),classId:c.id,name:"أ"};db.sections.push(sec);
+ var names=["علي محمد حسن","فاطمة أحمد علي","يوسف خالد عمر","مريم سامر نزار","حسين علاء الدين"];
+ var gradesMath=[[18,16,50,17,15,48,80,16,17,52,18,16,54,90],[14,12,40,15,13,42,66,14,12,38,15,14,44,70],[10,8,25,11,9,28,45,10,9,30,9,8,26,40],[20,19,58,19,18,56,95,20,19,57,19,20,58,98],[12,10,35,13,11,36,58,12,13,40,14,12,42,62]];
+ names.forEach(function(n,i){
+   var st={id:uid(),sectionId:sec.id,name:n,phone:""};db.students.push(st);
+   var g=gradesMath[i],comp=math.components;
+   var rec={};
+   function month(a,b,cc){var o={};o[comp[0].id]=a;o[comp[1].id]=b;o[comp[2].id]=cc;return o}
+   rec.f1m1=month(g[0],g[1],g[2]);rec.f1m2=month(g[3],g[4],g[5]);rec.mid={total:g[6]};
+   rec.f2m1=month(g[7],g[8],g[9]);rec.f2m2=month(g[10],g[11],g[12]);rec.final={total:g[13]};
+   db.grades[st.id+"_"+math.id]=rec;
+   db.grades[st.id+"_"+arb.id]={f1m1:{total:70+i*4},f1m2:{total:72+i*4},mid:{total:68+i*5},f2m1:{total:74+i*4},f2m2:{total:76+i*4},final:{total:80+i*3}};
+ });
+ var dow=new Date().getDay();
+ db.schedule.push({id:uid(),sectionId:sec.id,day:dow,period:1,subjectId:math.id});
+ db.schedule.push({id:uid(),sectionId:sec.id,day:dow,period:2,subjectId:arb.id});
+ db.schedule.push({id:uid(),sectionId:sec.id,day:(dow+1)%7,period:1,subjectId:arb.id});
+ var ex={id:uid(),title:"امتحان الشهر الأول — رياضيات",sectionId:sec.id,subjectId:math.id,date:todayStr(),
+   questions:[{text:"اجمع: ٣٤٥ + ٢٧٨ = ؟",mark:20},{text:"علّل: لماذا نرتّب الأعداد بحسب المنازل عند الجمع؟",mark:20}]};
+ db.exams.push(ex);
+ save();ui.view="home";render();toast("أُضيفت البيانات التجريبية ✅ جرّب الدرجات والتقارير");
+}
+/* ===== البدء ===== */
+(function init(){
+ if(location.hash.indexOf("#r=")===0){
+   try{showParentResult(JSON.parse(b64urlDecode(location.hash.slice(3))));return}catch(e){}
+ }
+ checkAlerts();render();
+})();
+</script>
+</body>
+</html>
