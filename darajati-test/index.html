@@ -8,7 +8,7 @@ body.dark header,body.dark nav,body.dark .card,body.dark .sheet,body.dark .chat,
 body.dark header{background-color:var(--bg)}
 body.dark th,body.dark .seg,body.dark .bub.ai,body.dark .toast{background-color:var(--card2);color:var(--txt)}
 body.dark input,body.dark select,body.dark textarea{background-color:var(--inp);color:var(--txt);border-color:var(--line)}
-body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding-top:env(safe-area-inset-top)}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding-top:0}
 body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(90deg,transparent 0 47px,rgba(47,212,143,.045) 47px 48px);pointer-events:none}
 button{font-family:inherit;cursor:pointer;transition:transform .12s}button:active{transform:scale(.96)}
 input,select,textarea{font-family:inherit;background:var(--inp);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;font-size:16px}
@@ -26,7 +26,7 @@ h1{font-size:24px;margin:6px 0}h2{font-size:19px;margin:4px 0 10px}.mut{color:va
 .btn2{background:transparent;color:var(--grn);border:1px solid var(--grn);border-radius:14px;min-height:48px;padding:12px 16px;font-weight:800}
 .btnD{background:transparent;color:var(--red);border:1px solid var(--red);border-radius:14px;padding:10px 14px;font-weight:800}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + max(env(safe-area-inset-bottom),var(--sab,0px)))}
 nav button{flex:1;background:transparent;border:0;color:var(--mut);font-weight:800;padding:10px 4px;border-radius:999px;font-size:14px}
 nav button.on{background:var(--grn);color:#06251A}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:9px 16px;font-weight:800}
@@ -76,9 +76,9 @@ td.stu,th.stu{position:sticky;right:0;background:var(--card);z-index:2;text-alig
 /* تصميم 1.0 */
 body{padding-top:0}
 body.light{--bg:#EDF6F0;--card:#fff;--card2:#E4F1E9;--line:#D7E8DC;--txt:#10231A;--mut:#5E7166;--inp:#fff}
-#sadaqa{text-align:center;color:#0E9F6E;font-weight:800;font-size:13px;padding:max(12px,calc(env(safe-area-inset-top) + 8px)) 12px 2px;background:var(--bg)}
+#sadaqa{text-align:center;color:#0E9F6E;font-weight:800;font-size:13px;padding:max(12px,calc(max(env(safe-area-inset-top),var(--sat,0px)) + 8px)) 12px 2px;background:var(--bg)}
 body.dark #sadaqa{color:var(--grn)}
-header{border-bottom:0;padding:max(12px,calc(env(safe-area-inset-top) + 8px)) 14px 10px}
+header{border-bottom:0;padding:max(12px,calc(max(env(safe-area-inset-top),var(--sat,0px)) + 8px)) 14px 10px}
 .logo{border-radius:13px;min-width:70px;height:42px;border:1px solid var(--line)}
 .brand{font-size:22px}
 .hbtn{border-radius:999px;padding:9px 11px;background:var(--card)}
@@ -86,7 +86,7 @@ main{padding:8px 16px 118px}
 .card{border-radius:22px;box-shadow:0 8px 24px rgba(7,20,38,.08)}
 body.dark .card{box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .btn,.btn2,.btnD{border-radius:16px}
-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 10px 30px rgba(7,20,38,.18)}
+nav{left:12px;right:12px;bottom:calc(10px + max(env(safe-area-inset-bottom),var(--sab,0px)));border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 10px 30px rgba(7,20,38,.18)}
 .hero{background:linear-gradient(135deg,#0B2A4A,#063B2E);color:#fff;border-radius:26px;padding:22px 18px;margin:10px 0 18px;box-shadow:0 14px 34px rgba(6,59,46,.25)}
 .hero h1{font-size:30px;margin:0 0 6px}.hero .sub{color:#CFE8DC;font-size:15px}
 .hero .stats{display:flex;gap:10px;margin-top:18px}
@@ -144,7 +144,7 @@ function closeSheet(){$('modal').innerHTML=''}
 function confirmSheet(t,fn){sheet('<h2>'+esc(t)+'</h2><div class="row"><button class="btn grow" onclick="closeSheet()">متابعة التحرير</button><button class="btnD grow" id="cfYes">تأكيد</button></div>');$('cfYes').onclick=()=>{closeSheet();fn()}}
 function go(p,data){route={p,...data};render();window.scrollTo(0,0)}
 const NAV=[['home','الرئيسية'],['classes','الصفوف'],['reports','التقارير'],['settings','الإعدادات']];
-function render(){document.body.className=db.theme==='light'?'light':'dark';var _mt=document.querySelector('meta[name="theme-color"]');if(_mt)_mt.content=db.theme==='light'?'#F7F5EE':'#071426';
+function render(){document.body.className=db.theme==='light'?'light':'dark';try{var _tc=document.querySelector('meta[name=theme-color]');if(_tc)_tc.content=db.theme==='light'?'#F7F5EE':'#071426';if(window.AndroidBridge&&AndroidBridge.setLightStatusBar)AndroidBridge.setLightStatusBar(db.theme==='light')}catch(e){};var _mt=document.querySelector('meta[name="theme-color"]');if(_mt)_mt.content=db.theme==='light'?'#F7F5EE':'#071426';
  db.lang='ar';document.documentElement.lang='ar';document.documentElement.dir='rtl';
  $('sadaqa').style.display=route.p==='home'?'block':'none';$('themeBtn').textContent=db.theme==='light'?'☀':'☾';
  $('nav').innerHTML=NAV.map(n=>'<button class="'+(route.p===n[0]||(n[0]==='classes'&&['years','class','section','student','grades'].includes(route.p))?'on':'')+'" onclick="go(\''+n[0]+'\')">'+n[1]+'</button>').join('');
@@ -388,7 +388,7 @@ function vSettings(){return '<h1>الإعدادات</h1><div class="card"><div c
  +'<br><button class="btn2" style="width:100%" onclick="installSheet()">تثبيت التطبيق</button></div>'
  +'<div class="card"><h2>ترويسة الطباعة</h2><p class="mut small">نص الترويسة وحقولها قابلة للتعديل وتظهر في التقارير المطبوعة.</p><button class="btn2" style="width:100%" onclick="headerSheet()">تعديل ترويسة الطباعة</button></div>'
  +'<div class="card"><h2>النسخة الاحتياطية</h2><div class="row"><button class="btn2 grow" onclick="backup()">تصدير نسخة احتياطية</button><label class="btn2 grow" style="text-align:center">استيراد<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div></div>'
- +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 1.2</p>'
+ +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 1.3</p>'
  +'<button class="btnD" style="width:100%" onclick="wipeData()">حذف الحساب والبيانات</button></div>'}
 function wipeData(){confirmSheet('حذف كل البيانات المحلية؟',()=>{localStorage.removeItem(KEY);location.reload()})}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='darajati-backup.json';a.click()}
@@ -478,7 +478,7 @@ setTimeout(()=>{$('splash').style.display='none'},1100);
 render();
 
 /* ===== التحديث الإجباري ===== */
-const APP_VERSION='1.2',APP_VERSION_CODE=10;
+const APP_VERSION='1.3',APP_VERSION_CODE=11;
 const UPDATE_CONFIG_URL='https://leoemad86.github.io/examy-studio-test/darajati-test/version.json';
 let updateShown=false;
 function showForcedUpdate(cfg){
