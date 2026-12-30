@@ -341,7 +341,202 @@ function vReports(){const secs=allSections();if(!secs.find(x=>x.s.id===repSec))r
  +'<div class="seg noprint">'+[['grades','الدرجات'],['final','النتائج النهائية']].map(t=>'<button class="'+(repTab===t[0]?'on':'')+'" onclick="repTab=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div><div style="height:12px"></div>'
  +printHeaderHTML(c,s,su)
  +(body||'<div class="card mut">لا بيانات بعد</div>')
- +'<div class="row noprint" style="margin-top:12px"><button class="btn grow" onclick="window.print()">طباعة / PDF</button><button class="btn2 grow" onclick="exportExcel(repSec,repSub)">تصدير الدرجات Excel</button></div>'}
+ +'<div class="row noprint" style="margin-top:12px"><button class="btn grow" onclick="exportReportPDF()">طباعة / PDF</button><button class="btn2 grow" onclick="exportExcel(repSec,repSub)">تصدير الدرجات Excel</button></div>'}
+/* ===== تصدير PDF حقيقي داخل التطبيق (1.4) =====
+   السبب القديم: الزر كان window.print() فقط، وطباعة WebView/المتصفح
+   على الهاتف كثيراً ما لا تفتح أو تخرج مقصوصة. الآن يُرسم التقرير
+   فاتحاً على Canvas (عربي سليم الاتجاه) ويُضمَّن JPEG داخل PDF A4،
+   ثم يُشارك/يُحفظ: أندرويد عبر AndroidBridge.shareBase64، وآيفون عبر
+   navigator.share، وبديلهما تنزيل الملف. دون أي مكتبة خارجية. */
+let pdfBusy=false;
+function pdfReportData(c,s,su){
+ if(repTab==='final'){
+  const list=sortedStudents(c,s).map(st=>({st,a:stuAvg(st,c)}));
+  return{cols:[{t:'الترتيب',w:150},{t:'الطالب',flex:1,align:'right'},{t:'المعدل',w:230},{t:'النتيجة',w:280}],
+   rows:list.map((x,i)=>[ar(i+1),x.st.name,ar(x.a),x.a==null?'—':(x.a>=50?'ناجح':x.a>=40?'مكمل':'راسب')])};
+ }
+ const cols=[{t:'الطالب',flex:1,align:'right'}];
+ for(let i=0;i<db.months.f1;i++)cols.push({t:'ف١\nشهر '+ar(i+1),w:112});
+ cols.push({t:'نصف\nسنة',w:112});
+ for(let i=0;i<db.months.f2;i++)cols.push({t:'ف٢\nشهر '+ar(i+1),w:112});
+ cols.push({t:'سعي',w:112},{t:'نهائي',w:112},{t:'نتيجة',w:112},{t:'تقدير',w:150});
+ const rows=sortedStudents(c,s).map(st=>{const g=grades(st,su.id),k=calc(st,su.id);
+  const r=[st.name];
+  for(let i=0;i<db.months.f1;i++)r.push(ar(g.f1[i]));
+  r.push(ar(g.mid));
+  for(let i=0;i<db.months.f2;i++)r.push(ar(g.f2[i]));
+  r.push(ar(k.sai),ar(g.final),ar(k.res),
+   k.res==null?'—':k.res>=90?'ممتاز':k.res>=80?'جيد جداً':k.res>=70?'جيد':k.res>=60?'متوسط':k.res>=50?'مقبول':'—');
+  return r});
+ return{cols,rows};
+}
+function pdfHeaderLines(c,s,su){
+ const h=db.header||{},sc=db.school||{};
+ const title=h.title||sc.name||'المدرسة';
+ const sub=h.subtitle||(repTab==='final'?'النتائج النهائية':'كشف درجات'+(su?' — '+su.name:''));
+ const details=[sc.dir,sc.gov,sc.principal?'المدير: '+sc.principal:'',
+  sc.teacher?(sc.role||'المعلم')+': '+sc.teacher:'',
+  c?c.name+(s?' / '+s.name:''):'',su&&repTab!=='final'?'المادة: '+su.name:'']
+  .filter(Boolean).join(' • ');
+ const lines=[];
+ if(h.showTitle!==false&&title)lines.push({t:title,size:54,bold:true});
+ if(sub)lines.push({t:sub,size:40,bold:true,color:'#0B6B4A'});
+ if(h.showDetails!==false&&details)lines.push({t:details,size:30,color:'#333333'});
+ if(h.showYear!==false)lines.push({t:year().name,size:30,color:'#333333'});
+ if(h.showNote!==false&&h.note)lines.push({t:h.note,size:30,color:'#333333'});
+ return lines;
+}
+function pdfFitText(ctx,text,maxW,baseSize,bold){
+ let size=baseSize;
+ const set=()=>{ctx.font=(bold?'700 ':'')+size+'px "Segoe UI",Tahoma,Arial,sans-serif'};
+ set();
+ while(size>19&&ctx.measureText(text).width>maxW){size-=2;set()}
+ if(ctx.measureText(text).width>maxW){
+  let t=text;
+  while(t.length>1&&ctx.measureText(t+'…').width>maxW)t=t.slice(0,-1);
+  return t+'…';
+ }
+ return text;
+}
+function pdfDrawPage(c,s,su,data,pageRows,pageNo,pageCount){
+ const W=1654,H=2339,M=36; /* A4 عند 200dpi، هوامش ضيقة ~٤٫٦مم */
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const x=cv.getContext('2d');
+ x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
+ x.direction='rtl';x.textBaseline='middle';
+ let y=M+6;
+ pdfHeaderLines(c,s,su).forEach(L=>{
+  x.fillStyle=L.color||'#111111';x.textAlign='center';
+  const t=pdfFitText(x,L.t,W-2*M-10,L.size,L.bold);
+  x.fillText(t,W/2,y+L.size*0.62);
+  y+=L.size*1.28;
+ });
+ y+=14;
+ x.fillStyle='#0E9F6E';x.fillRect(M,y,W-2*M,5);y+=26;
+ /* أعمدة من اليمين لليسار */
+ const totalW=W-2*M;
+ const fixed=data.cols.reduce((a,col)=>a+(col.w||0),0);
+ const flexW=Math.max(220,totalW-fixed);
+ let cx=W-M;
+ const colX=data.cols.map(col=>{const w=col.w||flexW;cx-=w;return{x:cx,w}});
+ const headH=78,rowH=56;
+ const drawRow=(cells,top,h,opts)=>{
+  cells.forEach((cell,i)=>{
+   const col=colX[i];
+   x.fillStyle=opts.bg;x.fillRect(col.x,top,col.w,h);
+   x.strokeStyle='#8A8A8A';x.lineWidth=1.6;x.strokeRect(col.x,top,col.w,h);
+   x.fillStyle=opts.color;
+   const align=data.cols[i].align==='right'&&!opts.head?'right':'center';
+   x.textAlign=align;
+   const tx=align==='right'?col.x+col.w-12:col.x+col.w/2;
+   const lines=String(cell).split('\n');
+   lines.forEach((ln,li)=>{
+    const t=pdfFitText(x,ln,col.w-18,opts.size,opts.bold);
+    x.fillText(t,tx,top+h/2+2+(li-(lines.length-1)/2)*34);
+   });
+  });
+ };
+ drawRow(data.cols.map(col=>col.t),y,headH,{bg:'#E2F2E8',color:'#0B3D2A',size:30,bold:true,head:true});
+ y+=headH;
+ pageRows.forEach((r,i)=>{
+  drawRow(r,y,rowH,{bg:i%2?'#F4F7F5':'#ffffff',color:'#111111',size:31,bold:false});
+  y+=rowH;
+ });
+ x.fillStyle='#444444';x.textAlign='center';
+ x.font='28px "Segoe UI",Tahoma,Arial,sans-serif';
+ x.fillText('صفحة '+ar(pageNo)+' من '+ar(pageCount),W/2,H-M-16);
+ return cv;
+}
+function pdfRowsPerPage(c,s,su){
+ /* ارتفاع الترويسة الفعلي + رأس الجدول + التذييل */
+ const headH=pdfHeaderLines(c,s,su).reduce((a,L)=>a+L.size*1.28,0)+14+5+26;
+ const avail=2339-36-6-headH-78-70;
+ return Math.max(5,Math.floor(avail/56));
+}
+function buildPdfBlob(jpegs){
+ /* PDF بسيط سليم: صورة JPEG كاملة الصفحة لكل صفحة A4 */
+ const enc=new TextEncoder();
+ const parts=[];let len=0;const offsets=[];
+ const push=b=>{parts.push(b);len+=b.length};
+ const pushS=s=>push(enc.encode(s));
+ pushS('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ const pageObj=i=>3+i*3,contObj=i=>4+i*3,imgObj=i=>5+i*3;
+ const obj=(n,body)=>{offsets[n]=len;pushS(n+' 0 obj\n');if(typeof body==='string')pushS(body);else body();pushS('\nendobj\n')};
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Count '+jpegs.length+' /Kids ['+
+   jpegs.map((_,i)=>pageObj(i)+' 0 R').join(' ')+'] >>');
+ jpegs.forEach((jpg,i)=>{
+  obj(pageObj(i),'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] '+
+   '/Resources << /XObject << /Im'+i+' '+imgObj(i)+' 0 R >> >> /Contents '+contObj(i)+' 0 R >>');
+  const stream='q 595.28 0 0 841.89 0 0 cm /Im'+i+' Do Q';
+  obj(contObj(i),'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+  obj(imgObj(i),()=>{
+   pushS('<< /Type /XObject /Subtype /Image /Width 1654 /Height 2339 '+
+    '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');
+   push(jpg);pushS('\nendstream');
+  });
+ });
+ const xrefAt=len;const count=3+jpegs.length*3;
+ let xref='xref\n0 '+count+'\n0000000000 65535 f \n';
+ for(let n=1;n<count;n++)xref+=String(offsets[n]).padStart(10,'0')+' 00000 n \n';
+ pushS(xref+'trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xrefAt+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'});
+}
+function blobToBase64(blob){
+ return new Promise((res,rej)=>{
+  const r=new FileReader();
+  r.onload=()=>res(String(r.result).split(',')[1]);
+  r.onerror=rej;r.readAsDataURL(blob);
+ });
+}
+async function deliverPdf(blob,name){
+ if(window.AndroidBridge&&AndroidBridge.shareBase64){
+  AndroidBridge.shareBase64(name,'application/pdf',await blobToBase64(blob));
+  return 'android-share';
+ }
+ try{
+  const file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:name});
+   return 'web-share';
+  }
+ }catch(e){if(e&&e.name==='AbortError')return 'cancelled'}
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ return 'download';
+}
+async function exportReportPDF(){
+ if(pdfBusy)return;
+ const{c,s}=findSec(repSec||'');
+ if(!s)return toast('لا شعبة لتصديرها');
+ const su=c.subjects.find(v=>v.id===repSub)||c.subjects[0];
+ if(repTab==='grades'&&!su)return toast('لا مادة لتصديرها');
+ pdfBusy=true;toast('جارٍ تجهيز PDF…');
+ try{
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const data=pdfReportData(c,s,su);
+  const per=pdfRowsPerPage(c,s,su);
+  const pages=[];
+  for(let i=0;i<Math.max(1,data.rows.length);i+=per)
+   pages.push(data.rows.slice(i,i+per));
+  const jpegs=[];
+  for(let p=0;p<pages.length;p++){
+   const cv=pdfDrawPage(c,s,su,data,pages[p],p+1,pages.length);
+   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));
+   if(!blob)throw new Error('canvas');
+   jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+  }
+  const pdf=buildPdfBlob(jpegs);
+  const name=(repTab==='final'?'النتائج-النهائية-':'كشف-درجات-')+
+   c.name+'-'+s.name+(repTab==='final'?'':'-'+su.name)+'.pdf';
+  const how=await deliverPdf(pdf,name);
+  if(how!=='cancelled')toast('تم تجهيز PDF — اختر الحفظ أو المشاركة');
+ }catch(e){
+  toast('تعذّر تجهيز PDF، حاول مرة أخرى');
+ }finally{pdfBusy=false}
+}
 function xesc(t){return String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(bytes){let c=0xFFFFFFFF;for(const b of bytes)c=CRC_T[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
@@ -388,7 +583,7 @@ function vSettings(){return '<h1>الإعدادات</h1><div class="card"><div c
  +'<br><button class="btn2" style="width:100%" onclick="installSheet()">تثبيت التطبيق</button></div>'
  +'<div class="card"><h2>ترويسة الطباعة</h2><p class="mut small">نص الترويسة وحقولها قابلة للتعديل وتظهر في التقارير المطبوعة.</p><button class="btn2" style="width:100%" onclick="headerSheet()">تعديل ترويسة الطباعة</button></div>'
  +'<div class="card"><h2>النسخة الاحتياطية</h2><div class="row"><button class="btn2 grow" onclick="backup()">تصدير نسخة احتياطية</button><label class="btn2 grow" style="text-align:center">استيراد<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div></div>'
- +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 1.3</p>'
+ +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 1.4</p>'
  +'<button class="btnD" style="width:100%" onclick="wipeData()">حذف الحساب والبيانات</button></div>'}
 function wipeData(){confirmSheet('حذف كل البيانات المحلية؟',()=>{localStorage.removeItem(KEY);location.reload()})}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='darajati-backup.json';a.click()}
@@ -415,8 +610,8 @@ function aiAnswer(q){
    return x.st.name+' — '+x.c.name+' / شعبة '+x.s.name+'، المعدل العام: '+(x.a==null?'لا درجات بعد':ar(x.a))+(subs?'. المواد: '+subs:'')+'.'}}
  const R=[
   // طباعة وتقارير
-  [()=>has('اطبع النتيجه','طباعه النتيجه','اطبع النتائج','طبع النتيجه','اخرج النتيجه','اطبع كشف'),()=>'لطباعة النتيجة: افتح «التقارير» من الشريط السفلي، اختر الشعبة والمادة، ثم تبويب «النتائج النهائية» لترتيب الطلاب ومعدلاتهم وحالتهم، أو تبويب «الدرجات» لكشف الأشهر والسعي والنتيجة والتقدير، ثم اضغط «طباعة / PDF». الطباعة فاتحة دائماً بهوامش ضيقة ثابتة حتى من الوضع الليلي.'],
-  [()=>has('اطبع','طباعه','pdf','بي دي اف'),()=>'للطباعة: افتح «التقارير»، اختر الشعبة والمادة والتبويب (الدرجات أو النتائج النهائية)، ثم اضغط «طباعة / PDF» أسفل الصفحة، ومن نافذة الطباعة اختر الطابعة أو «حفظ PDF». الورقة بهوامش ضيقة ثابتة والأسماء سوداء على أبيض حتى بالوضع الليلي.'],
+  [()=>has('اطبع النتيجه','طباعه النتيجه','اطبع النتائج','طبع النتيجه','اخرج النتيجه','اطبع كشف'),()=>'لطباعة النتيجة: افتح «التقارير» من الشريط السفلي، اختر الشعبة والمادة، ثم تبويب «النتائج النهائية» لترتيب الطلاب ومعدلاتهم وحالتهم، أو تبويب «الدرجات» لكشف الأشهر والسعي والنتيجة والتقدير، ثم اضغط «طباعة / PDF» فيُجهَّز ملف PDF فاتح بهوامش ضيقة وتفتح نافذة المشاركة لحفظه أو إرساله أو طباعته، حتى من الوضع الليلي.'],
+  [()=>has('اطبع','طباعه','pdf','بي دي اف'),()=>'للطباعة: افتح «التقارير»، اختر الشعبة والمادة والتبويب (الدرجات أو النتائج النهائية)، ثم اضغط «طباعة / PDF» أسفل الصفحة، فيُجهَّز ملف PDF داخل التطبيق وتفتح نافذة المشاركة: احفظه في ملفاتك أو أرسله أو اطبعه. الورقة فاتحة بهوامش ضيقة والأسماء سوداء على أبيض حتى بالوضع الليلي، ومع كثرة الطلاب تتعدد الصفحات مرقّمة.'],
   [()=>has('ترويسه'),()=>'لتعديل ترويسة الطباعة: من «التقارير» أو «الصفوف» أو «الإعدادات» اضغط «تعديل ترويسة الطباعة»، وعدّل العنوان الرئيسي والفرعي واسم المدرسة والمديرية والمحافظة والمدير والمعلم والصفة وملاحظة أسفل الترويسة وخيارات الإظهار، ثم «حفظ الترويسة». تظهر بالتقرير وعند الطباعة، و«إعادة النص الافتراضي» ترجعها كما كانت.'],
   [()=>has('تقرير','تقارير','كشف'),()=>'التقارير من الشريط السفلي: اختر الشعبة والمادة، وتبويب «الدرجات» يعرض أشهر الفصلين ونصف السنة والسعي والنهائي والنتيجة والتقدير، وتبويب «النتائج النهائية» يرتب الطلاب بالمعدل مع الحالة. ومنها الطباعة وتصدير Excel وتعديل الترويسة.'],
   // تصدير واستيراد ونسخ احتياطي
@@ -478,7 +673,7 @@ setTimeout(()=>{$('splash').style.display='none'},1100);
 render();
 
 /* ===== التحديث الإجباري ===== */
-const APP_VERSION='1.3',APP_VERSION_CODE=11;
+const APP_VERSION='1.4',APP_VERSION_CODE=12;
 const UPDATE_CONFIG_URL='https://leoemad86.github.io/examy-studio-test/darajati-test/version.json';
 let updateShown=false;
 function showForcedUpdate(cfg){
