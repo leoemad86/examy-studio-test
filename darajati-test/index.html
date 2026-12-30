@@ -72,10 +72,40 @@ td.stu,th.stu{position:sticky;right:0;background:var(--card);z-index:2;text-alig
 .stufront.dragging{transition:none}
 @page{size:A4;margin:5mm}
 @media print{html,body{background:#fff!important;color:#000!important}body::before,#splash,header,nav,.noprint,.toast{display:none!important}main{max-width:none;padding:0}.card{padding:8px;margin:6px 0}th,td{padding:4px}.card,.tblwrap,.printhead{background:#fff!important;color:#000!important;border-color:#777!important;box-shadow:none!important}.mut,.small{color:#333!important}.tblwrap{overflow:visible!important}h1{display:none!important}table{width:100%;table-layout:fixed;font-size:10px}th,td{background:#fff!important;color:#000!important;border:1px solid #777!important;padding:3px 2px;position:static!important;white-space:normal;word-break:break-word}td.stu,th.stu{min-width:0;width:20%}th{background:#eee!important}td.stu,th.stu{background:#fff!important;color:#000!important}.calc,.badge,.gin{background:#fff!important;color:#000!important;border-color:#777!important}.printhead,tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* تصميم 1.0 */
+body{padding-top:0}
+body.light{--bg:#EDF6F0;--card:#fff;--card2:#E4F1E9;--line:#D7E8DC;--txt:#10231A;--mut:#5E7166;--inp:#fff}
+#sadaqa{text-align:center;color:#0E9F6E;font-weight:800;font-size:13px;padding:max(12px,calc(env(safe-area-inset-top) + 8px)) 12px 2px;background:var(--bg)}
+body.dark #sadaqa{color:var(--grn)}
+header{border-bottom:0;padding:max(12px,calc(env(safe-area-inset-top) + 8px)) 14px 10px}
+.logo{border-radius:13px;min-width:70px;height:42px;border:1px solid var(--line)}
+.brand{font-size:22px}
+.hbtn{border-radius:999px;padding:9px 11px;background:var(--card)}
+main{padding:8px 16px 118px}
+.card{border-radius:22px;box-shadow:0 8px 24px rgba(7,20,38,.08)}
+body.dark .card{box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.btn,.btn2,.btnD{border-radius:16px}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 10px 30px rgba(7,20,38,.18)}
+.hero{background:linear-gradient(135deg,#0B2A4A,#063B2E);color:#fff;border-radius:26px;padding:22px 18px;margin:10px 0 18px;box-shadow:0 14px 34px rgba(6,59,46,.25)}
+.hero h1{font-size:30px;margin:0 0 6px}.hero .sub{color:#CFE8DC;font-size:15px}
+.hero .stats{display:flex;gap:10px;margin-top:18px}
+.hero .stat{flex:1;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 6px;text-align:center}
+.hero .stat b{display:block;color:#2FD48F;font-size:24px}.hero .stat span{font-size:13px;color:#EAF2FF}
+.secrow{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}.secrow h2{margin:0;font-size:20px}.secrow button{background:none;border:0;color:#0E9F6E;font-weight:800;font-size:15px}
+body.dark .secrow button{color:var(--grn)}
+.quick{display:flex;gap:10px}.quick button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:20px;padding:18px 6px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(7,20,38,.08)}
+.quick .qi{display:block;color:#0E9F6E;font-size:26px;margin-bottom:8px;line-height:1}
+body.dark .quick .qi{color:var(--grn)}
+.classrow{display:flex;align-items:center;gap:12px}
+.avatar{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#2FD48F,#0E9F6E);color:#06251A;display:grid;place-items:center;font-size:22px;font-weight:800;flex-shrink:0}
+.avgbadge{background:var(--card2);color:#0E9F6E;border-radius:999px;padding:6px 12px;font-weight:800;white-space:nowrap}
+body.dark .avgbadge{color:var(--grn)}
+@media print{#sadaqa,.hero,.quick{display:none!important}}
 </style></head><body>
 <div id="splash"><div><div class="logo" style="width:168px;height:92px;font-size:44px;margin:auto;border-radius:24px">ajase</div><h1 style="font-size:36px">الدرجات</h1><div class="mut">سجل درجات الطلاب</div><div class="loadbar"><i></i></div></div></div>
-<header><div class="logo" aria-label="ajase">ajase</div><div><div class="brand">الدرجات</div><div class="small mut"><span class="dot"></span> متصل <span id="saveState" style="font-size:11px"></span></div></div><div class="sp"></div>
-<button class="hbtn ai" onclick="openAI()">✦ المساعد الذكي</button><button class="hbtn" onclick="installSheet()">⬇</button><button class="hbtn" id="themeBtn" onclick="toggleTheme()">☾</button></header>
+<div id="sadaqa">التطبيق صدقة جارية عن روح المرحوم عبدالرزاق محمد سويد</div><header><div class="logo" aria-label="ajase">ajase</div><div><div class="brand">الدرجات</div><div class="small mut"><span class="dot"></span> متصل <span id="saveState" style="font-size:11px"></span></div></div><div class="sp"></div>
+<button class="hbtn ai" onclick="openAI()">المساعد الذكي</button><button class="hbtn" onclick="installSheet()">⬇</button><button class="hbtn" id="themeBtn" onclick="toggleTheme()">☾</button></header>
 <main id="app"></main>
 <nav id="nav"></nav><div id="modal"></div><div id="toast"></div>
 <script>
@@ -116,7 +146,7 @@ function go(p,data){route={p,...data};render();window.scrollTo(0,0)}
 const NAV=[['home','الرئيسية'],['classes','الصفوف'],['reports','التقارير'],['settings','الإعدادات']];
 function render(){document.body.className=db.theme==='light'?'light':'dark';var _mt=document.querySelector('meta[name="theme-color"]');if(_mt)_mt.content=db.theme==='light'?'#F7F5EE':'#071426';
  db.lang='ar';document.documentElement.lang='ar';document.documentElement.dir='rtl';
- $('themeBtn').textContent=db.theme==='light'?'☀':'☾';
+ $('sadaqa').style.display=route.p==='home'?'block':'none';$('themeBtn').textContent=db.theme==='light'?'☀':'☾';
  $('nav').innerHTML=NAV.map(n=>'<button class="'+(route.p===n[0]||(n[0]==='classes'&&['years','class','section','student','grades'].includes(route.p))?'on':'')+'" onclick="go(\''+n[0]+'\')">'+n[1]+'</button>').join('');
  const f={home:vHome,classes:vClasses,years:vYears,class:vClass,section:vSection,student:vStudent,grades:vGrades,reports:vReports,settings:vSettings}[route.p]||vHome;
  $('app').innerHTML='<div class="page">'+f()+'</div>'}
@@ -124,14 +154,21 @@ function toggleTheme(){db.theme=db.theme==='light'?'dark':'light';save();render(
 function installSheet(){sheet('<h2>تثبيت الدرجات على جهازك</h2><p class="mut">من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» ليعمل كتطبيق.</p><div class="row"><button class="btn grow" onclick="closeSheet()">تثبيت التطبيق</button><button class="btn2 grow" onclick="closeSheet()">لاحقاً</button></div>')}
 
 function vHome(){const secs=allSections();let stu=0,pass=0,tot=0,rows='',tops=[];
- secs.forEach(({c,s})=>{let p=0,t=0;s.students.forEach(st=>{stu++;const a=stuAvg(st,c);if(a!=null){tot++;t++;if(a>=50){pass++;p++}tops.push({st,c,s,a})}});
-  rows+='<div class="card" onclick="go(\'section\',{id:\''+s.id+'\'})"><div class="row"><b class="grow">'+esc(c.name)+' / '+esc(s.name)+'</b><span class="gold">'+ar(t?p/t*100:0)+'٪</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(t?p/t*100:0)+'%"></i></div></div>'});
+ secs.forEach(({c,s})=>{let p=0,t=0,sa=[];s.students.forEach(st=>{stu++;const a=stuAvg(st,c);if(a!=null){tot++;t++;sa.push(a);if(a>=50){pass++;p++}tops.push({st,c,s,a})}});
+  const savg=avg(sa);
+  rows+='<div class="card classrow" onclick="go(\'section\',{id:\''+s.id+'\'})"><div class="avatar">'+esc((c.name||'ص').trim().replace(/^ال/,'').charAt(0))+'</div><div class="grow"><b>'+esc(c.name)+'</b><div class="mut small">شعبة '+esc(s.name)+(c.subjects.length?' • '+esc(c.subjects.map(x=>x.name).join('، ')):'')+' • '+ar(s.students.length)+' طالباً</div><div class="bar" style="margin-top:10px"><i style="width:'+(t?p/t*100:0)+'%"></i></div></div>'+(savg==null?'':'<span class="avgbadge">معدل '+ar(savg)+'</span>')+'</div>'});
  tops.sort((a,b)=>b.a-a.a);const pct=tot?pass/tot*100:0;
- return '<h1>مرحباً بعودتك'+(db.teacher?'، '+esc(db.teacher):'')+'</h1><div class="mut">'+esc(db.school.name||'مدرستي')+' • '+esc(year().name)+'</div>'
- +'<div class="card" style="text-align:center"><div class="ring" style="background:conic-gradient(var(--grn) '+pct+'%,var(--card2) 0)"><b>'+ar(pct)+'٪</b></div><div class="mut">نسبة النجاح</div>'
- +'<div class="row" style="justify-content:space-around;margin-top:14px"><div><b>'+ar(year().classes.length)+'</b><div class="mut small">صف</div></div><div><b>'+ar(secs.length)+'</b><div class="mut small">شعبة</div></div><div><b>'+ar(stu)+'</b><div class="mut small">طالب</div></div></div></div>'
- +'<h2>نسبة النجاح حسب الشعبة</h2>'+(rows||'<div class="card mut">ابدأ سنتك الدراسية الأولى بإضافة صف وشعبة وطلاب.</div>')
- +'<h2>الأوائل</h2>'+(tops.slice(0,5).map((t,i)=>'<div class="card row" onclick="go(\'student\',{sid:\''+t.s.id+'\',id:\''+t.st.id+'\'})"><div class="rank">'+ar(i+1)+'</div><div class="grow"><b>'+esc(t.st.name)+'</b><div class="mut small">'+esc(t.c.name)+' / '+esc(t.s.name)+'</div></div><b style="color:var(--grn)">'+ar(t.a)+'</b></div>').join('')||'<div class="card mut">لا درجات بعد</div>')}
+ const first=secs[0];
+ return '<div class="hero"><h1>أهلاً بك 👋</h1><div class="sub">سجل درجات طلابك بسهولة وسرعة</div>'
+ +'<div class="stats"><div class="stat"><b>'+ar(stu)+'</b><span>طالب</span></div><div class="stat"><b>'+ar(secs.length)+'</b><span>شعب</span></div><div class="stat"><b>'+ar(pct)+'٪</b><span>نسبة النجاح</span></div></div></div>'
+ +'<div class="secrow"><h2>إجراءات سريعة</h2></div><div class="quick">'
+ +'<button onclick="go(\'classes\')"><span class="qi">+</span>إضافة طالب</button>'
+ +'<button onclick="'+(first?'go(\'grades\',{id:\''+first.s.id+'\'})':'go(\'classes\')')+'"><span class="qi">✎</span>إدخال الدرجات</button>'
+ +'<button onclick="go(\'reports\')"><span class="qi">☰</span>التقارير</button></div>'
+ +'<div class="secrow"><h2>صفوفي</h2><button onclick="go(\'classes\')">عرض الكل</button></div>'
+ +(rows||'<div class="card mut">ابدأ سنتك الدراسية الأولى بإضافة صف وشعبة وطلاب.</div>')
+ +'<div class="secrow"><h2>الأوائل</h2></div>'+(tops.slice(0,5).map((t,i)=>'<div class="card row" onclick="go(\'student\',{sid:\''+t.s.id+'\',id:\''+t.st.id+'\'})"><div class="rank">'+ar(i+1)+'</div><div class="grow"><b>'+esc(t.st.name)+'</b><div class="mut small">'+esc(t.c.name)+' / '+esc(t.s.name)+'</div></div><b style="color:var(--grn)">'+ar(t.a)+'</b></div>').join('')||'<div class="card mut">لا درجات بعد</div>')}
+
 function vClasses(){return '<div class="row"><h1 class="grow">الصفوف</h1><button class="btn2" onclick="go(\'years\')">السنوات الدراسية</button></div>'
  +'<div class="card"><h2>المدرسة وصفتك</h2><div class="mut small">بيانات التقارير وترويسة المطبوعات</div><br><button class="btn2" onclick="schoolSheet()">تعديل بيانات المدرسة</button> <button class="btn2" onclick="headerSheet()">تعديل ترويسة الطباعة</button> <button class="btn2" onclick="monthsSheet()">أشهر الفصول: شهران / ثلاثة</button></div>'
  +'<button class="btn" style="width:100%" onclick="newClass()">+ صف جديد</button>'
@@ -351,7 +388,7 @@ function vSettings(){return '<h1>الإعدادات</h1><div class="card"><div c
  +'<br><button class="btn2" style="width:100%" onclick="installSheet()">تثبيت التطبيق</button></div>'
  +'<div class="card"><h2>ترويسة الطباعة</h2><p class="mut small">نص الترويسة وحقولها قابلة للتعديل وتظهر في التقارير المطبوعة.</p><button class="btn2" style="width:100%" onclick="headerSheet()">تعديل ترويسة الطباعة</button></div>'
  +'<div class="card"><h2>النسخة الاحتياطية</h2><div class="row"><button class="btn2 grow" onclick="backup()">تصدير نسخة احتياطية</button><label class="btn2 grow" style="text-align:center">استيراد<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div></div>'
- +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 0.7-test</p>'
+ +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 1.0</p>'
  +'<button class="btnD" style="width:100%" onclick="wipeData()">حذف الحساب والبيانات</button></div>'}
 function wipeData(){confirmSheet('حذف كل البيانات المحلية؟',()=>{localStorage.removeItem(KEY);location.reload()})}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='darajati-backup.json';a.click()}
