@@ -1,10 +1,10 @@
 {
   "app": "الدرجات ajase",
-  "latestVersion": "1.1",
-  "latestVersionCode": 9,
-  "minVersionCode": 9,
+  "latestVersion": "1.2",
+  "latestVersionCode": 10,
+  "minVersionCode": 10,
   "forceUpdate": true,
   "message": "صدرت نسخة جديدة من تطبيق الدرجات، والتحديث إجباري للاستمرار.",
   "androidUrl": "https://leoemad86.github.io/examy-studio-test/darajati-test/android/",
-  "webUrl": "https://leoemad86.github.io/examy-studio-test/darajati-test/?v=1.1"
+  "webUrl": "https://leoemad86.github.io/examy-studio-test/darajati-test/?v=1.2"
 }
