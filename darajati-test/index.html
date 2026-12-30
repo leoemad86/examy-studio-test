@@ -388,7 +388,7 @@ function vSettings(){return '<h1>الإعدادات</h1><div class="card"><div c
  +'<br><button class="btn2" style="width:100%" onclick="installSheet()">تثبيت التطبيق</button></div>'
  +'<div class="card"><h2>ترويسة الطباعة</h2><p class="mut small">نص الترويسة وحقولها قابلة للتعديل وتظهر في التقارير المطبوعة.</p><button class="btn2" style="width:100%" onclick="headerSheet()">تعديل ترويسة الطباعة</button></div>'
  +'<div class="card"><h2>النسخة الاحتياطية</h2><div class="row"><button class="btn2 grow" onclick="backup()">تصدير نسخة احتياطية</button><label class="btn2 grow" style="text-align:center">استيراد<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div></div>'
- +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 1.0</p>'
+ +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 1.1</p>'
  +'<button class="btnD" style="width:100%" onclick="wipeData()">حذف الحساب والبيانات</button></div>'}
 function wipeData(){confirmSheet('حذف كل البيانات المحلية؟',()=>{localStorage.removeItem(KEY);location.reload()})}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='darajati-backup.json';a.click()}
@@ -476,4 +476,41 @@ function aiAnswer(q){
 }
 setTimeout(()=>{$('splash').style.display='none'},1100);
 render();
+
+/* ===== التحديث الإجباري ===== */
+const APP_VERSION='1.1',APP_VERSION_CODE=9;
+const UPDATE_CONFIG_URL='https://leoemad86.github.io/examy-studio-test/darajati-test/version.json';
+let updateShown=false;
+function showForcedUpdate(cfg){
+ if(updateShown)return;updateShown=true;
+ const isAndroid=/Android/i.test(navigator.userAgent||'');
+ const url=isAndroid?(cfg.androidUrl||'https://leoemad86.github.io/examy-studio-test/darajati-test/android/'):(cfg.webUrl||('https://leoemad86.github.io/examy-studio-test/darajati-test/?v='+(cfg.latestVersion||'')));
+ const ov=document.createElement('div');
+ ov.id='forcedUpdate';
+ ov.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#071426;color:#EAF2FF;display:grid;place-items:center;text-align:center;padding:28px 22px;font-family:Tahoma,Arial,sans-serif');
+ ov.innerHTML='<div style="max-width:420px"><div style="display:inline-block;background:#0D1F38;border:1px solid #21456E;border-radius:16px;padding:14px 30px;font-family:Arial;font-weight:800;font-size:30px;direction:ltr">ajase</div>'
+ +'<h1 style="font-size:28px;margin:22px 0 8px">يتوفر تحديث جديد</h1>'
+ +'<p style="color:#93A9C4;font-size:16px;line-height:1.9;margin:0 0 6px">'+(cfg.message||'صدرت نسخة جديدة من تطبيق الدرجات، والتحديث إجباري للاستمرار.')+'</p>'
+ +'<p style="color:#93A9C4;font-size:14px;margin:0 0 24px">نسختك الحالية '+APP_VERSION+' — النسخة الجديدة '+(cfg.latestVersion||'')+'<br>بياناتك محفوظة ولن تُفقد بالتحديث.</p>'
+ +'<button id="forcedUpdateBtn" style="background:#2FD48F;color:#06251A;border:0;font-weight:800;font-size:18px;padding:16px 34px;border-radius:16px;cursor:pointer;font-family:inherit">'+(isAndroid?'تحميل النسخة الجديدة':'فتح النسخة الجديدة')+'</button></div>';
+ document.body.appendChild(ov);
+ document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+ ov.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+ document.getElementById('forcedUpdateBtn').addEventListener('click',()=>{location.href=url;});
+}
+async function checkForcedUpdate(){
+ if(updateShown||!navigator.onLine)return;
+ try{
+  const ctl=('AbortController' in window)?new AbortController():null;
+  const t=ctl?setTimeout(()=>ctl.abort(),7000):null;
+  const r=await fetch(UPDATE_CONFIG_URL+'?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined});
+  if(t)clearTimeout(t);
+  if(!r.ok)return;
+  const cfg=await r.json();
+  const need=Math.max(Number(cfg.latestVersionCode)||0,Number(cfg.minVersionCode)||0);
+  if(need>APP_VERSION_CODE)showForcedUpdate(cfg);
+ }catch(e){/* دون إنترنت أو تعذر الاتصال: يفتح التطبيق طبيعياً */}
+}
+checkForcedUpdate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForcedUpdate();});
 </script></body></html>
