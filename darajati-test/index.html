@@ -83,7 +83,7 @@ const KEY='darajati_ajase_v2';
 let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db){db={v:2,theme:'dark',lang:'ar',teacher:'',email:'',two:false,notif:true,school:{name:'',dir:'',gov:'',principal:'',teacher:'',role:'معلم'},header:{title:'',subtitle:'',note:'',showTitle:true,showDetails:true,showYear:true,showNote:true},months:{f1:2,f2:2},years:[]};
  db.years.push({id:uid(),name:'2026-2027',current:true,classes:[]});}
-function sanitizeDb(){if(!db||typeof db!=='object')return;db.lang='ar';delete db.mail;db.months=db.months||{};['f1','f2'].forEach(k=>db.months[k]=Number(db.months[k])>=3?3:2);db.school=db.school||{name:'',dir:'',gov:'',principal:'',teacher:'',role:'معلم'};db.header=Object.assign({title:'',subtitle:'',note:'',showTitle:true,showDetails:true,showYear:true,showNote:true},db.header||{});(db.years||[]).forEach(y=>{y.classes=(y.classes||[]).filter(c=>!c.demo);y.classes.forEach(c=>(c.sections||[]).forEach(sec=>delete sec.att))})}
+function sanitizeDb(){if(!db||typeof db!=='object')return;db.lang='ar';delete db.mail;db.months=db.months||{};['f1','f2'].forEach(k=>db.months[k]=Number(db.months[k])>=3?3:2);db.school=db.school||{name:'',dir:'',gov:'',principal:'',teacher:'',role:'معلم'};db.header=Object.assign({title:'',subtitle:'',note:'',showTitle:true,showDetails:true,showYear:true,showNote:true},db.header||{});(db.years||[]).forEach(y=>{y.classes=(y.classes||[]).filter(c=>!c.demo);y.classes.forEach(c=>(c.sections||[]).forEach(sec=>{delete sec.att;if(!['alpha','avg','entry'].includes(sec.sortMode))sec.sortMode='entry'}))})}
 sanitizeDb();
 function uid(){return Math.random().toString(36).slice(2,9)}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));const s=document.getElementById('saveState');s.textContent='☁ جارٍ الحفظ…';setTimeout(()=>s.textContent='✓ تم الحفظ',350)}
@@ -102,6 +102,12 @@ function calc(st,subId){const g=grades(st,subId),a1=avg((g.f1||[]).slice(0,db.mo
  let res=null;if(fin!=null)res=(g.second!=null&&fin<50)?Math.max(fin,g.second):fin;
  return{a1,a2,sai,fin,res,state:res==null?null:res>=50?'ناجح':(res>=40?'مكمل':'راسب')}}
 function stuAvg(st,c){return avg(c.subjects.map(su=>calc(st,su.id).res))}
+function sortedStudents(c,s){const list=s.students.map((st,i)=>({st,i,a:stuAvg(st,c)}));
+ if(s.sortMode==='alpha')list.sort((x,y)=>x.st.name.localeCompare(y.st.name,'ar')||x.i-y.i);
+ else if(s.sortMode==='avg')list.sort((x,y)=>((y.a==null?-1:y.a)-(x.a==null?-1:x.a))||x.st.name.localeCompare(y.st.name,'ar')||x.i-y.i);
+ return list.map(x=>x.st)}
+function sortSeg(s){return '<label>ترتيب الطلاب</label><div class="seg" role="group" aria-label="ترتيب الطلاب">'+[['alpha','أبجدياً'],['avg','المعدل الأعلى'],['entry','حسب الإدخال']].map(m=>'<button class="'+((s.sortMode||'entry')===m[0]?'on':'')+'" aria-pressed="'+((s.sortMode||'entry')===m[0])+'" onclick="setSort(\''+s.id+'\',\''+m[0]+'\')">'+m[1]+'</button>').join('')+'</div>'}
+function setSort(sid,mode){const{s}=findSec(sid);if(!s||!['alpha','avg','entry'].includes(mode))return;s.sortMode=mode;save();render()}
 function toast(t){$('toast').innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(()=>$('toast').innerHTML='',2200)}
 function sheet(html){$('modal').innerHTML='<div class="sheetbg" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="row"><div class="grow"></div><button class="hbtn" onclick="closeSheet()">×</button></div>'+html+'</div></div>'}
 function closeSheet(){$('modal').innerHTML=''}
@@ -166,9 +172,9 @@ function saveComps(cid,sid){year().classes.find(c=>c.id===cid).subjects.find(s=>
 function vSection(){const{c,s}=findSec(route.id);if(!s)return vClasses();
  return '<button class="hbtn" onclick="go(\'class\',{id:\''+c.id+'\'})">→ رجوع</button><h1>'+esc(c.name)+' / '+esc(s.name)+'</h1>'
  +'<div class="row"><button class="btn grow" onclick="addStudentsSheet(\''+s.id+'\')">إضافة طلاب</button><button class="btn2 grow" onclick="go(\'grades\',{id:\''+s.id+'\'})">إدخال الدرجات</button></div>'
- +'<label>بحث</label><input oninput="filterStu(this.value)" placeholder="ابحث عن طالب…">'
+ +sortSeg(s)+'<label>بحث</label><input oninput="filterStu(this.value)" placeholder="ابحث عن طالب…">'
  +(s.students.length?'<div class="swipehint">اسحب اسم الطالب جانباً للملاحظات أو الحذف</div>':'')
- +'<div>'+s.students.map((st,i)=>{const a=stuAvg(st,c);return '<div class="swipe sturow" data-n="'+esc(st.name)+'"><div class="swipeacts"><button class="swdel" aria-label="حذف '+esc(st.name)+'" onclick="delStudentSwipe(\''+s.id+'\',\''+st.id+'\')"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>حذف</button><button class="swnote" aria-label="ملاحظات '+esc(st.name)+'" onclick="notesSheet(\''+s.id+'\',\''+st.id+'\')"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5"/></svg>ملاحظات</button></div><div class="card row stufront" data-swipe="1"><span class="mut">'+ar(i+1)+'</span><b class="grow" onclick="go(\'student\',{sid:\''+s.id+'\',id:\''+st.id+'\'})">'+esc(st.name)+'</b><span>'+ar(a)+'</span>'+(a==null?'':'<span class="badge '+(a>=50?'b-ok':a>=40?'b-mk':'b-fl')+'">'+(a>=50?'ناجح':a>=40?'مكمل':'راسب')+'</span>')+'</div></div>'}).join('')+'</div>'}
+ +'<div>'+sortedStudents(c,s).map((st,i)=>{const a=stuAvg(st,c);return '<div class="swipe sturow" data-n="'+esc(st.name)+'"><div class="swipeacts"><button class="swdel" aria-label="حذف '+esc(st.name)+'" onclick="delStudentSwipe(\''+s.id+'\',\''+st.id+'\')"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>حذف</button><button class="swnote" aria-label="ملاحظات '+esc(st.name)+'" onclick="notesSheet(\''+s.id+'\',\''+st.id+'\')"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5"/></svg>ملاحظات</button></div><div class="card row stufront" data-swipe="1"><span class="mut">'+ar(i+1)+'</span><b class="grow" onclick="go(\'student\',{sid:\''+s.id+'\',id:\''+st.id+'\'})">'+esc(st.name)+'</b><span>'+ar(a)+'</span>'+(a==null?'':'<span class="badge '+(a>=50?'b-ok':a>=40?'b-mk':'b-fl')+'">'+(a>=50?'ناجح':a>=40?'مكمل':'راسب')+'</span>')+'</div></div>'}).join('')+'</div>'}
 
 function notesSheet(sid,id){const{s}=findSec(sid),st=s.students.find(x=>x.id===id);if(!st)return;st.notes=st.notes||[];
  sheet('<h2>ملاحظات '+esc(st.name)+'</h2>'+(st.notes.length?st.notes.map((n,i)=>'<div class="row"><div class="grow">'+esc(n.t)+'<div class="mut small">'+esc(n.d)+'</div></div><button class="btnD" onclick="delNoteSheet(\''+sid+'\',\''+id+'\','+i+')">حذف</button></div>').join(''):'<p class="mut">لا ملاحظات بعد</p>')
@@ -231,7 +237,7 @@ function vGrades(){const{c,s}=findSec(route.id);if(!s)return vClasses();if(!c.su
  +'<div style="height:10px"></div><button class="dashbtn" onclick="splitSheet(\''+su.id+'\')">▦ تقسيم درجة الشهر إلى مكوّنات</button>'
  +'<div class="info">✓ تُحفظ الدرجة عند الخروج من حقلها، حتى بدون إنترنت<br>لتعديل درجات طالب معيّن، اضغط على اسمه لتدخل إلى صفحته وتعدّل درجاته</div>'
  +'<div class="tblwrap" id="gradeWrap"><table><tr><th class="stu">الطالب</th>'+cols.map(col=>'<th>'+col.t+'</th>').join('')+'</tr>'
- +s.students.map((st,i)=>'<tr><td class="stu"><span class="mut small">'+ar(i+1)+'</span> <b onclick="go(\'student\',{sid:\''+s.id+'\',id:\''+st.id+'\'})">'+esc(st.name)+'</b></td>'+cols.map(col=>'<td>'+cell(st,col)+'</td>').join('')+'</tr>').join('')
+ +sortedStudents(c,s).map((st,i)=>'<tr><td class="stu"><span class="mut small">'+ar(i+1)+'</span> <b onclick="go(\'student\',{sid:\''+s.id+'\',id:\''+st.id+'\'})">'+esc(st.name)+'</b></td>'+cols.map(col=>'<td>'+cell(st,col)+'</td>').join('')+'</tr>').join('')
  +'</table></div><div class="row" style="margin-top:12px"><button class="btn2 grow" onclick="exportExcel(\''+s.id+'\',\''+su.id+'\')">تصدير الدرجات Excel</button></div>'+(s.students.length?'':'<div class="card mut">لا طلاب بعد — أضفهم من صفحة الشعبة.</div>')}
 function stateHTML(s,st){const g=grades(st,gSub),k=calc(st,gSub);
  return k.state?'<span class="badge '+(k.state==='ناجح'?'b-ok':k.state==='مكمل'?'b-mk':'b-fl')+'">'+k.state+'</span>'+(k.res!=null&&k.res<50?'<div><input class="gin" inputmode="decimal" enterkeyhint="next" placeholder="دور٢" value="'+(g.second??'')+'" onfocus="this.select()" onkeydown="gradeKey(event,this)" onchange="setGrade(this,\''+s.id+'\',\''+st.id+'\',\'second\',null)"></div>':''):'—'}
@@ -251,7 +257,7 @@ function setGrade(el,sid,stId,k,i){const wrap=document.getElementById('gradeWrap
  if(wrap){wrap.scrollLeft=sl;wrap.scrollTop=st0}
  if(window.scrollY!==wy)window.scrollTo(window.scrollX,wy)}
 function splitSheet(suid){const{c,s}=findSec(route.id),su=c.subjects.find(x=>x.id===suid);
- sheet('<h2>تقسيم درجة الشهر إلى مكوّنات</h2><label>الطالب</label><select id="spStu">'+s.students.map(st=>'<option value="'+st.id+'">'+esc(st.name)+'</option>').join('')+'</select><label>الفصل والشهر</label><select id="spWhen">'+[...Array(db.months.f1)].map((_,i)=>'<option value="f1:'+i+'">الفصل الأول — شهر '+ar(i+1)+'</option>').join('')+[...Array(db.months.f2)].map((_,i)=>'<option value="f2:'+i+'">الفصل الثاني — شهر '+ar(i+1)+'</option>').join('')+'</select>'
+ sheet('<h2>تقسيم درجة الشهر إلى مكوّنات</h2><label>الطالب</label><select id="spStu">'+sortedStudents(c,s).map(st=>'<option value="'+st.id+'">'+esc(st.name)+'</option>').join('')+'</select><label>الفصل والشهر</label><select id="spWhen">'+[...Array(db.months.f1)].map((_,i)=>'<option value="f1:'+i+'">الفصل الأول — شهر '+ar(i+1)+'</option>').join('')+[...Array(db.months.f2)].map((_,i)=>'<option value="f2:'+i+'">الفصل الثاني — شهر '+ar(i+1)+'</option>').join('')+'</select>'
  +(su.comps||[]).map(cp=>'<label>'+esc(cp.name)+' (من '+ar(cp.max)+')</label><input class="spComp" type="number" inputmode="decimal">').join('')
  +'<br><button class="btn" style="width:100%" onclick="applySplit(\''+s.id+'\')">حفظ المجموع في حقل الشهر</button>')}
 function applySplit(sid){const{s}=findSec(sid),st=s.students.find(x=>x.id===$('spStu').value),[k,i]=$('spWhen').value.split(':');
@@ -289,12 +295,12 @@ function vReports(){const secs=allSections();if(!secs.find(x=>x.s.id===repSec))r
  const{c,s}=findSec(repSec||'');if(c&&!c.subjects.find(x=>x.id===repSub))repSub=c.subjects[0]?.id;
  const su=c?.subjects.find(x=>x.id===repSub);let body='';
  if(s&&su&&repTab==='grades')body='<div class="tblwrap"><table><tr><th class="stu">الطالب</th>'+[...Array(db.months.f1)].map((_,i)=>'<th>ف١ شهر '+ar(i+1)+'</th>').join('')+'<th>نصف سنة</th>'+[...Array(db.months.f2)].map((_,i)=>'<th>ف٢ شهر '+ar(i+1)+'</th>').join('')+'<th>سعي</th><th>نهائي</th><th>نتيجة</th><th>تقدير</th></tr>'
-  +s.students.map(st=>{const g=grades(st,su.id),k=calc(st,su.id);return '<tr><td class="stu">'+esc(st.name)+'</td>'+[...Array(db.months.f1)].map((_,i)=>'<td>'+ar(g.f1[i])+'</td>').join('')+'<td>'+ar(g.mid)+'</td>'+[...Array(db.months.f2)].map((_,i)=>'<td>'+ar(g.f2[i])+'</td>').join('')+'<td>'+ar(k.sai)+'</td><td>'+ar(g.final)+'</td><td>'+ar(k.res)+'</td><td>'+(k.res==null?'—':k.res>=90?'ممتاز':k.res>=80?'جيد جداً':k.res>=70?'جيد':k.res>=60?'متوسط':k.res>=50?'مقبول':'—')+'</td></tr>'}).join('')+'</table></div>';
- else if(s&&repTab==='final'){let list=s.students.map(st=>({st,a:stuAvg(st,c)})).sort((x,y)=>(y.a||0)-(x.a||0));
+  +sortedStudents(c,s).map(st=>{const g=grades(st,su.id),k=calc(st,su.id);return '<tr><td class="stu">'+esc(st.name)+'</td>'+[...Array(db.months.f1)].map((_,i)=>'<td>'+ar(g.f1[i])+'</td>').join('')+'<td>'+ar(g.mid)+'</td>'+[...Array(db.months.f2)].map((_,i)=>'<td>'+ar(g.f2[i])+'</td>').join('')+'<td>'+ar(k.sai)+'</td><td>'+ar(g.final)+'</td><td>'+ar(k.res)+'</td><td>'+(k.res==null?'—':k.res>=90?'ممتاز':k.res>=80?'جيد جداً':k.res>=70?'جيد':k.res>=60?'متوسط':k.res>=50?'مقبول':'—')+'</td></tr>'}).join('')+'</table></div>';
+ else if(s&&repTab==='final'){let list=sortedStudents(c,s).map(st=>({st,a:stuAvg(st,c)}));
   body='<div class="tblwrap"><table><tr><th>الترتيب</th><th class="stu">الطالب</th><th>المعدل</th><th>النتيجة</th></tr>'+list.map((x,i)=>'<tr><td>'+ar(i+1)+'</td><td class="stu">'+esc(x.st.name)+'</td><td>'+ar(x.a)+'</td><td>'+(x.a==null?'—':'<span class="badge '+(x.a>=50?'b-ok':x.a>=40?'b-mk':'b-fl')+'">'+(x.a>=50?'ناجح':x.a>=40?'مكمل':'راسب')+'</span>')+'</td></tr>').join('')+'</table></div>'}
 
  return '<h1>التقارير</h1><div class="card noprint"><label>الشعبة</label><select onchange="repSec=this.value;render()">'+secs.map(x=>'<option value="'+x.s.id+'" '+(x.s.id===repSec?'selected':'')+'>'+esc(x.c.name)+' / '+esc(x.s.name)+'</option>').join('')+'</select>'
- +(c?'<label>المادة</label><select onchange="repSub=this.value;render()">'+c.subjects.map(x=>'<option value="'+x.id+'" '+(x.id===repSub?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>':'')+'<br><button class="btn2" style="width:100%" onclick="headerSheet()">تعديل ترويسة الطباعة</button></div>'
+ +(c?'<label>المادة</label><select onchange="repSub=this.value;render()">'+c.subjects.map(x=>'<option value="'+x.id+'" '+(x.id===repSub?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>':'')+(s?sortSeg(s):'')+'<br><button class="btn2" style="width:100%" onclick="headerSheet()">تعديل ترويسة الطباعة</button></div>'
  +'<div class="seg noprint">'+[['grades','الدرجات'],['final','النتائج النهائية']].map(t=>'<button class="'+(repTab===t[0]?'on':'')+'" onclick="repTab=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div><div style="height:12px"></div>'
  +printHeaderHTML(c,s,su)
  +(body||'<div class="card mut">لا بيانات بعد</div>')
@@ -317,7 +323,7 @@ function exportExcel(secId,subId){const{c,s}=findSec(secId||repSec);if(!s)return
  const su=c.subjects.find(x=>x.id===(subId||repSub))||c.subjects[0];if(!su)return toast('لا مادة للتصدير');
  const head=['الطالب',...[...Array(db.months.f1)].map((_,i)=>'فصل١ شهر '+(i+1)),'معدل الفصل الأول','نصف السنة',...[...Array(db.months.f2)].map((_,i)=>'فصل٢ شهر '+(i+1)),'معدل الفصل الثاني','السعي','نهاية السنة','النهائية','النتيجة','الحالة','التقدير','المعدل العام'];
  const rows=[head];
- s.students.forEach(st=>{const g=grades(st,su.id),k=calc(st,su.id);
+ sortedStudents(c,s).forEach(st=>{const g=grades(st,su.id),k=calc(st,su.id);
   rows.push([st.name,...[...Array(db.months.f1)].map((_,i)=>g.f1[i]??''),k.a1??'',g.mid??'',...[...Array(db.months.f2)].map((_,i)=>g.f2[i]??''),k.a2??'',k.sai??'',g.final??'',k.fin??'',k.res??'',k.state||'',k.res==null?'':k.res>=90?'ممتاز':k.res>=80?'جيد جداً':k.res>=70?'جيد':k.res>=60?'متوسط':k.res>=50?'مقبول':'',stuAvg(st,c)??''])});
  const cell=(v,r,ci)=>{const ref=colName(ci)+(r+1);
   return (typeof v==='number'&&isFinite(v))?'<c r="'+ref+'"><v>'+(Math.round(v*100)/100)+'</v></c>'
@@ -333,7 +339,7 @@ function exportExcel(secId,subId){const{c,s}=findSec(secId||repSec);if(!s)return
  const a=document.createElement('a');a.href=URL.createObjectURL(zipStore(files));
  a.download='درجات-'+c.name+'-'+s.name+'-'+su.name+'.xlsx';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('تم تصدير Excel')}
-function exportCSV(){const{c,s}=findSec(repSec);if(!s)return;let rows=[['الطالب','المعدل']];s.students.forEach(st=>rows.push([st.name,stuAvg(st,c)??'']));
+function exportCSV(){const{c,s}=findSec(repSec);if(!s)return;let rows=[['الطالب','المعدل']];sortedStudents(c,s).forEach(st=>rows.push([st.name,stuAvg(st,c)??'']));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='darajati.csv';a.click()}
 function vSettings(){return '<h1>الإعدادات</h1><div class="card"><div class="row"><b class="grow">الحساب المحلي</b><span class="badge b-ok">اشتراك فعّال</span></div><p class="mut small">يعمل على جهازك دون حساب أو اشتراك أو دفع، وبياناتك محفوظة محلياً حتى دون إنترنت.</p>'
  +'<label>اسمك</label><input value="'+esc(db.teacher)+'" onchange="db.teacher=this.value;db.school.teacher=this.value;save()">'
@@ -345,7 +351,7 @@ function vSettings(){return '<h1>الإعدادات</h1><div class="card"><div c
  +'<br><button class="btn2" style="width:100%" onclick="installSheet()">تثبيت التطبيق</button></div>'
  +'<div class="card"><h2>ترويسة الطباعة</h2><p class="mut small">نص الترويسة وحقولها قابلة للتعديل وتظهر في التقارير المطبوعة.</p><button class="btn2" style="width:100%" onclick="headerSheet()">تعديل ترويسة الطباعة</button></div>'
  +'<div class="card"><h2>النسخة الاحتياطية</h2><div class="row"><button class="btn2 grow" onclick="backup()">تصدير نسخة احتياطية</button><label class="btn2 grow" style="text-align:center">استيراد<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div></div>'
- +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 0.6-test</p>'
+ +'<div class="card"><button class="btn2" style="width:100%" onclick="privacySheet()">الخصوصية وشروط الاستخدام</button><p class="mut small" style="text-align:center">الدرجات ajase — الإصدار 0.7-test</p>'
  +'<button class="btnD" style="width:100%" onclick="wipeData()">حذف الحساب والبيانات</button></div>'}
 function wipeData(){confirmSheet('حذف كل البيانات المحلية؟',()=>{localStorage.removeItem(KEY);location.reload()})}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='darajati-backup.json';a.click()}
@@ -421,7 +427,7 @@ function aiAnswer(q){
   [()=>has('بدون انترنت','دون انترنت','اوفلاين','يحتاج نت'),()=>'التطبيق يعمل بدون إنترنت، وبياناتك ودرجاتك محفوظة على جهازك فقط ولا تُرسل لأي خادم.'],
   [()=>has('بياناتي وين','اين تحفظ','الخصوصيه','امان البيانات'),()=>'بياناتك (الصفوف والطلاب والدرجات) محفوظة على جهازك فقط ولا تُرسل لأي خادم. ولحمايتها صدّر نسخة احتياطية من «الإعدادات» واحتفظ بها بمكان آمن.'],
   [()=>has('ابحث عن طالب','بحث طالب','وين الطالب'),()=>'للبحث عن طالب: افتح الشعبة واكتب اسمه بحقل «ابحث عن طالب»، أو اسألني باسمه الكامل هنا وأعطيك صفه وشعبته ومعدله ونتائجه.'],
-  [()=>has('رتب الطلاب','ترتيب الطلاب','ابجديه','حسب المعدل'),()=>'لترتيب الطلاب: بقائمة الشعبة اختر «حسب الأبجدية» أو «حسب الإضافة» أو «حسب المعدل»، ويبقى ترتيبك محفوظاً على الجهاز وتتبعه قوائم الدرجات والتقارير.'],
+  [()=>has('رتب الطلاب','ترتيب الطلاب','ابجديه','حسب المعدل'),()=>'لترتيب طلاب كل شعبة: افتح الشعبة واختر «أبجدياً» أو «المعدل الأعلى» أو «حسب الإدخال». يُحفظ اختيار كل شعبة وينعكس على قائمة الطلاب وجدول الدرجات والتقارير والتصدير.'],
   [()=>has('مدرستي','بيانات المدرسه','اسم المدرسه','المديريه'),()=>'لبيانات المدرسة: من «الصفوف» افتح «المدرسة وصفتك» وعدّل المدرسة والمديرية والمحافظة والمدير والمعلم وصفتك، وتظهر بترويسة التقارير المطبوعة.'],
   [()=>has('اشتراك','سعر','مجاني','دفع'),()=>'التطبيق بلا حساب أو اشتراك أو دفع، وبياناتك على جهازك.'],
   [()=>has('مرحبا','السلام','هلا','اهلا'),()=>'أهلاً بك! اسألني عن الطباعة أو إضافة طالب أو إدخال الدرجات أو حساب السعي، أو عن طلابك: «من المكملون؟» أو «من الأوائل؟» أو اسم طالب.'],
