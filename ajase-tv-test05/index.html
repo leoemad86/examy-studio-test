@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ajase TV</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0f17;--panel:#141b28;--panel2:#1b2436;--line:#26324a;--text:#f2f5fa;--muted:#93a1b8;--acc:#2f9df4;--acc2:#7c5cff;--ok:#2ecc8f}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+body{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:86px}
+header{padding:6px 16px 12px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:22px;color:#fff}
+h1{font-size:21px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:2px}
+.iconbtn{margin-inline-start:auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:19px}
+.playerwrap{margin:0 14px;background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden;position:relative;aspect-ratio:16/9}
+video{width:100%;height:100%;display:block;background:#000}
+.now{position:absolute;inset-inline:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none}
+.now b{font-size:16px}.now div{color:#c9d4e6;font-size:12px;margin-top:2px}
+.controls{display:flex;gap:8px;padding:10px 14px 2px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.search{margin:12px 14px 4px}
+input,textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:12px 14px;font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--acc)}
+.section{padding:14px 16px 4px;display:flex;align-items:center}
+.section h2{font-size:16px;margin:0}.section span{color:var(--muted);font-size:12px;margin-inline-start:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;position:relative;min-height:112px}
+.card.playing{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.card img{width:52px;height:52px;object-fit:contain;border-radius:12px;background:#fff;padding:4px}
+.noimg{width:52px;height:52px;margin:auto;border-radius:12px;background:linear-gradient(135deg,#233350,#17233a);display:grid;place-items:center;font-size:22px}
+.card .name{font-size:13px;font-weight:700;margin-top:8px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .grp{color:var(--muted);font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav{position:absolute;top:6px;inset-inline-start:6px;background:none;border:0;color:#5b6b84;font-size:18px;padding:2px}
+.fav.on{color:#ffc53d}
+.list{display:flex;flex-direction:column;gap:8px;padding:10px 14px}
+.row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:10px 12px}
+.row.playing{border-color:var(--acc)}
+.row img{width:46px;height:46px;object-fit:contain;border-radius:10px;background:#fff;padding:3px}
+.row .noimg{width:46px;height:46px;margin:0}
+.row .name{font-weight:700;font-size:14px}.row .grp{color:var(--muted);font-size:12px;margin-top:2px}
+.empty{margin:18px 14px;padding:28px 18px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:18px;color:var(--muted);line-height:1.8}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:13px;padding:13px 18px;font-size:15px;font-weight:800;width:100%}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.btn.danger{background:#3a1620;color:#ff8b96;border:1px solid #5c2230}
+nav{position:fixed;inset-inline:0;bottom:0;background:rgba(13,18,29,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(env(safe-area-inset-bottom,0px) + 8px);z-index:30}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:4px 0}
+nav button b{display:block;font-size:21px;margin-bottom:2px;font-weight:400}
+nav button.on{color:var(--acc)}
+.page{display:none}.page.on{display:block}
+.form{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;color:var(--muted)}
+.src{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;margin:0 14px 9px}
+.src .grow{flex:1;min-width:0}.src b{display:block;font-size:14px}.src small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
+.small{width:auto;padding:9px 13px;font-size:13px;border-radius:11px}
+.toast{position:fixed;bottom:96px;inset-inline:16px;background:#1d2a42;border:1px solid var(--line);color:#fff;border-radius:14px;padding:13px 16px;text-align:center;z-index:60;display:none;font-size:14px}
+body.bfull{padding:0}
+body.bfull header,body.bfull nav{display:none}
+#page-browser.on{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.browserbar{display:flex;gap:7px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;align-items:center;flex:0 0 auto}
+.browserbar input{flex:1;min-width:0;direction:ltr;text-align:left;font-size:16px;padding:11px 12px}
+.browserbar button{flex:0 0 42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:17px}
+.browserbar button.go{flex-basis:56px;background:var(--acc);border-color:var(--acc);font-weight:800;font-size:14px;color:#fff}
+.quick{display:flex;gap:8px;padding:2px 10px 8px;overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+iframe#web{width:100%;flex:1 1 auto;min-height:0;border:0;background:#0b0f17;display:block}
+.webbar2{display:flex;gap:8px;padding:0 10px 8px;align-items:center;flex:0 0 auto}
+.webbar2 .note{flex:1;color:var(--muted);font-size:11px;line-height:1.6}
+.chip.ext{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}
+.webnote{padding:8px 16px;color:var(--muted);font-size:12px;line-height:1.7}
+.bm{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 10px 8px;flex:0 0 auto}.bm:empty{display:none}.webfavbar{padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px);flex:0 0 auto}.webfavbar .btn{padding:10px 14px}
+.epg{color:var(--ok);font-size:11px;margin-top:3px}
+#webMsg{flex:1 1 auto;min-height:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 24px;background:#0b0f17}
+#webMsg.on{display:flex}
+#webMsg h2{font-size:21px;margin:0 0 10px}
+#webMsg p{color:var(--muted);line-height:1.9;font-size:15px;margin:0 0 18px}
+#webMsg .btn{width:auto;padding:13px 26px;background:#e62117}#webMsg input{max-width:520px;margin:0 0 12px;direction:ltr;text-align:left}
+@media(min-width:700px){.grid{grid-template-columns:repeat(5,1fr)}.playerwrap{max-width:860px;margin:auto}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">▶</div>
+<div><h1>Ajase TV</h1><div class="sub">مشغّل IPTV · نسخة اختبار 0.5</div></div>
+<button class="iconbtn" id="viewBtn" title="شبكة / قائمة">▦</button>
+</header>
+<main id="page-home" class="page on">
+<div class="playerwrap"><video id="video" controls playsinline></video>
+<div class="now"><b id="nowName">اختر قناة للتشغيل</b><div id="nowEpg"></div></div></div>
+<div class="controls">
+<button class="chip" id="pipBtn">صورة داخل صورة</button>
+<button class="chip" id="fsBtn">ملء الشاشة</button>
+<select class="chip" id="quality" style="width:auto"><option value="-1">الجودة: تلقائي</option></select>
+<button class="chip" id="favNow">☆ المفضلة</button>
+</div>
+<div class="search"><input id="search" placeholder="ابحث عن قناة…"></div>
+<div class="controls" id="cats"></div>
+<div class="section"><h2>القنوات</h2><span id="count"></span></div>
+<div id="channels"></div>
+</main>
+<main id="page-fav" class="page">
+<div class="section"><h2>المفضلة</h2></div><div id="favList"></div>
+<div class="section"><h2>آخر ما شاهدت</h2></div><div id="histList"></div>
+</main>
+<main id="page-sources" class="page">
+<div class="section"><h2>قوائم التشغيل M3U</h2></div>
+<div id="srcList"></div>
+<div class="form">
+<label>اسم القائمة</label><input id="srcName" placeholder="مثال: قائمتي">
+<label>رابط M3U / M3U8</label><input id="srcUrl" dir="ltr" placeholder="https://…/playlist.m3u">
+<label>رابط دليل البرامج EPG (XMLTV، اختياري)</label><input id="epgUrl" dir="ltr" placeholder="https://…/epg.xml">
+<button class="btn" id="addUrl">إضافة وتحميل القائمة</button>
+<button class="btn ghost" id="pickFile">استيراد ملف M3U من الجهاز</button>
+<input type="file" id="file" accept=".m3u,.m3u8,text/plain" hidden>
+<label>أو الصق نص القائمة</label><textarea id="paste" rows="5" dir="ltr" placeholder="#EXTM3U"></textarea>
+<button class="btn ghost" id="addPaste">إضافة النص الملصق</button>
+</div>
+</main>
+<main id="page-browser" class="page">
+<div class="browserbar">
+<button id="webClose" title="خروج من المتصفح">✕</button><button id="webBack">›</button><button id="webFwd">‹</button><button id="webReload">⟳</button>
+<input id="webAddr" dir="ltr" placeholder="ابحث أو الصق رابط موقع / يوتيوب" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="go" id="webGo">اذهب</button>
+</div>
+<div class="quick" id="quick"></div>
+<div class="bm" id="bookmarks"></div>
+<div class="webbar2"><div class="note" id="webNote">ابحث أو افتح موقعاً. كل شيء يبقى داخل التطبيق. إذا ظهرت صفحة بيضاء فالموقع يمنع الفتح داخله.</div><button class="chip ext" id="webCopy">انسخ الرابط</button></div>
+<div id="webMsg"><h2>يوتيوب داخل التطبيق</h2><p>الصق رابط فيديو يوتيوب هنا وسيشتغل داخل المتصفح،<br>من دون الخروج من التطبيق أبداً.</p><input id="ytPaste" dir="ltr" placeholder="الصق رابط الفيديو هنا…" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="ytPlay">تشغيل داخل التطبيق</button></div>
+<iframe id="web" title="المتصفح" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="autoplay; fullscreen; picture-in-picture; encrypted-media"></iframe>
+<div class="webfavbar"><button class="btn ghost" id="webFav">★ حفظ الصفحة في المفضلة</button></div>
+</main>
+<main id="page-settings" class="page">
+<div class="section"><h2>الإعدادات</h2></div>
+<div class="form">
+<button class="btn ghost" id="demoBtn">إضافة قناة تجريبية للفحص</button>
+<button class="btn ghost" id="exportBtn">تصدير القوائم والمفضلة (نسخة احتياطية)</button>
+<button class="btn ghost" id="importBtn">استيراد نسخة احتياطية</button>
+<input type="file" id="importFile" accept=".json" hidden>
+<button class="btn danger" id="clearBtn">حذف كل البيانات</button>
+<div class="empty" style="margin:8px 0">Ajase TV نسخة اختبار 0.5<br>القوائم والقنوات من عندك، وبياناتك تبقى على جهازك.<br>صدقة جارية عن روح المرحوم عبد الرزاق محمد سويد</div>
+</div>
+</main>
+<nav>
+<button data-page="home" class="on"><b>▶</b>القنوات</button>
+<button data-page="fav"><b>★</b>المفضلة</button>
+<button data-page="sources"><b>☰</b>القوائم</button>
+<button data-page="browser"><b>◎</b>المتصفح</button>
+<button data-page="settings"><b>⚙</b>الإعدادات</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('ajtv_'+k));return v==null?d:v}catch(e){return d}},set(k,v){localStorage.setItem('ajtv_'+k,JSON.stringify(v))}};
+let sources=store.get('sources',[]),favs=new Set(store.get('favs',[])),history=store.get('history',[]);
+let channels=[],epg={},current=null,cat='الكل',view=store.get('view','grid'),hls=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function parseM3U(text,srcId){const out=[];let cur=null;
+for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(!line)continue;
+if(line.startsWith('#EXTINF')){const name=line.slice(line.indexOf(',')+1).trim()||'قناة';
+const attr=k=>{const m=line.match(new RegExp(k+'="([^"]*)"'));return m?m[1]:''};
+cur={name:name,logo:attr('tvg-logo'),group:attr('group-title')||'عام',tvgId:attr('tvg-id'),src:srcId};}
+else if(!line.startsWith('#')){if(cur){cur.url=line;cur.id=srcId+'|'+line;out.push(cur);cur=null}
+else out.push({name:line.split('/').pop()||'قناة',logo:'',group:'عام',tvgId:'',src:srcId,url:line,id:srcId+'|'+line});}}
+return out}
+async function loadSource(s){let text=s.text||'';
+if(s.url){const r=await fetch(s.url);if(!r.ok)throw new Error(r.status);text=await r.text()}
+const list=parseM3U(text,s.id);channels=channels.filter(c=>c.src!==s.id).concat(list);
+if(s.epg)loadEpg(s.epg).catch(()=>{});return list.length}
+async function loadAll(){channels=[];
+for(const s of sources){try{await loadSource(s)}catch(e){toast('تعذر تحميل قائمة: '+s.name)}}
+renderCats();render()}
+async function loadEpg(url){const r=await fetch(url);const xml=new DOMParser().parseFromString(await r.text(),'text/xml');const now=Date.now();
+xml.querySelectorAll('programme').forEach(p=>{const ch=p.getAttribute('channel');
+const parse=d=>{const m=(d||'').match(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime():0};
+const st=parse(p.getAttribute('start')),en=parse(p.getAttribute('stop'));
+if(st<=now&&now<en){const t=p.querySelector('title');epg[ch]=t?t.textContent:''}});render()}
+function epgOf(c){return epg[c.tvgId]||''}
+function renderCats(){const cats=['الكل',...new Set(channels.map(c=>c.group))];
+$('#cats').innerHTML=cats.map(c=>'<button class="chip '+(c===cat?'on':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>').join('');
+$$('#cats .chip').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderCats();render()})}
+function cardHtml(c){const fav=favs.has(c.id),playing=current&&current.id===c.id;
+const img=c.logo?'<img src="'+esc(c.logo)+'" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>▶</div>\'">':'<div class="noimg">▶</div>';
+const e=epgOf(c)?'<div class="epg">الآن: '+esc(epgOf(c))+'</div>':'';
+if(view==='list')return '<div class="row '+(playing?'playing':'')+'" data-id="'+esc(c.id)+'">'+img+'<div style="flex:1;min-width:0"><div class="name">'+esc(c.name)+'</div><div class="grp">'+esc(c.group)+'</div>'+e+'</div><button class="fav '+(fav?'on':'')+'" data-fav="'+esc(c.id)+'" style="position:static">'+(fav?'★':'☆')+'</button></div>';
+return '<div class="card '+(playing?'playing':'')+'" data-id="'+esc(c.id)+'"><button class="fav '+(fav?'on':'')+'" data-fav="'+esc(c.id)+'">'+(fav?'★':'☆')+'</button>'+img+'<div class="name">'+esc(c.name)+'</div><div class="grp">'+esc(c.group)+'</div>'+e+'</div>'}
+function bindCards(root){root.querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{if(e.target.dataset.fav)return;const c=channels.find(x=>x.id===el.dataset.id);if(c)play(c)});
+root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleFav(b.dataset.fav)})}
+function render(){const q=$('#search').value.trim().toLowerCase();
+const list=channels.filter(c=>(cat==='الكل'||c.group===cat)&&(!q||c.name.toLowerCase().includes(q)));
+$('#count').textContent=list.length?list.length+' قناة':'';
+$('#channels').innerHTML=list.length?'<div class="'+(view==='list'?'list':'grid')+'">'+list.slice(0,600).map(cardHtml).join('')+'</div>'
+:'<div class="empty">'+(channels.length?'لا قنوات مطابقة لبحثك':'لا قوائم بعد.<br>أضف رابط M3U من تبويب «القوائم»،<br>أو جرّب القناة التجريبية من الإعدادات.')+'</div>';
+bindCards($('#channels'));renderFav()}
+function renderFav(){const fl=channels.filter(c=>favs.has(c.id));
+$('#favList').innerHTML=fl.length?'<div class="'+(view==='list'?'list':'grid')+'">'+fl.map(cardHtml).join('')+'</div>':'<div class="empty">لا قنوات مفضلة بعد، اضغط ☆ على أي قناة.</div>';
+const hist=history.map(id=>channels.find(c=>c.id===id)).filter(Boolean);
+$('#histList').innerHTML=hist.length?'<div class="'+(view==='list'?'list':'grid')+'">'+hist.map(cardHtml).join('')+'</div>':'<div class="empty">لا مشاهدات سابقة بعد.</div>';
+bindCards($('#favList'));bindCards($('#histList'))}
+function toggleFav(id){if(favs.has(id))favs.delete(id);else favs.add(id);store.set('favs',[...favs]);render();syncFavBtn()}
+function syncFavBtn(){$('#favNow').textContent=current&&favs.has(current.id)?'★ في المفضلة':'☆ المفضلة'}
+function play(c){current=c;$('#nowName').textContent=c.name;$('#nowEpg').textContent=epgOf(c)?'الآن: '+epgOf(c):c.group;
+history=[c.id,...history.filter(x=>x!==c.id)].slice(0,20);store.set('history',history);
+const v=$('#video');if(hls){hls.destroy();hls=null}
+$('#quality').innerHTML='<option value="-1">الجودة: تلقائي</option>';
+if(/\.m3u8($|\?)/i.test(c.url)&&window.Hls&&Hls.isSupported()&&!v.canPlayType('application/vnd.apple.mpegurl')){
+hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
+hls.on(Hls.Events.MANIFEST_PARSED,()=>{v.play().catch(()=>{});
+hls.levels.forEach((l,i)=>{const o=document.createElement('option');o.value=i;o.textContent=l.height?l.height+'p':Math.round(l.bitrate/1000)+'k';$('#quality').appendChild(o)})});
+hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)toast('تعذر تشغيل القناة، قد يكون الرابط متوقفاً')});
+}else{v.src=c.url;v.play().catch(()=>toast('اضغط زر التشغيل لبدء القناة'))}
+syncFavBtn();render();window.scrollTo({top:0,behavior:'smooth'})}
+$('#quality').onchange=e=>{if(hls)hls.currentLevel=+e.target.value};
+$('#favNow').onclick=()=>{if(current)toggleFav(current.id);else toast('شغّل قناة أولاً')};
+$('#pipBtn').onclick=async()=>{try{await $('#video').requestPictureInPicture()}catch(e){toast('صورة داخل صورة غير متاحة هنا')}};
+$('#fsBtn').onclick=()=>{const w=$('.playerwrap');if(w.requestFullscreen)w.requestFullscreen();else if($('#video').webkitEnterFullscreen)$('#video').webkitEnterFullscreen()};
+$('#search').oninput=render;
+$('#viewBtn').onclick=()=>{view=view==='grid'?'list':'grid';store.set('view',view);$('#viewBtn').textContent=view==='grid'?'▦':'☰';render()};
+$('#viewBtn').textContent=view==='grid'?'▦':'☰';
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));
+$$('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+b.dataset.page));
+document.body.classList.toggle('bfull',b.dataset.page==='browser');
+if(b.dataset.page==='browser'&&!webStarted)showStart()});
+$('#webClose').onclick=()=>document.querySelector('nav button[data-page="home"]').click();
+function renderSources(){
+$('#srcList').innerHTML=sources.length?sources.map(s=>'<div class="src"><div class="grow"><b>'+esc(s.name)+'</b><small>'+esc(s.url||'ملف / نص ملصق')+'</small></div><button class="btn ghost small" data-reload="'+s.id+'">تحديث</button><button class="btn danger small" data-del="'+s.id+'">حذف</button></div>').join('')
+:'<div class="empty">لا قوائم مضافة بعد.</div>';
+$$('#srcList [data-del]').forEach(b=>b.onclick=()=>{sources=sources.filter(s=>s.id!==b.dataset.del);store.set('sources',sources);renderSources();loadAll()});
+$$('#srcList [data-reload]').forEach(b=>b.onclick=async()=>{const s=sources.find(x=>x.id===b.dataset.reload);toast('جارٍ التحديث…');
+try{const n=await loadSource(s);renderCats();render();toast('تم: '+n+' قناة')}catch(e){toast('تعذر تحميل القائمة')}})}
+async function addSource(s){toast('جارٍ تحميل القائمة…');
+try{const n=await loadSource(s);if(!sources.some(x=>x.id===s.id))sources.push(s);store.set('sources',sources);renderSources();renderCats();render();toast('أُضيفت: '+n+' قناة')}
+catch(e){toast('تعذر تحميل القائمة، تأكد من الرابط')}}
+$('#addUrl').onclick=()=>{const url=$('#srcUrl').value.trim();if(!url)return toast('اكتب رابط القائمة');
+addSource({id:'s'+Date.now(),name:$('#srcName').value.trim()||'قائمتي',url:url,epg:$('#epgUrl').value.trim()})};
+$('#pickFile').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+addSource({id:'s'+Date.now(),name:$('#srcName').value.trim()||f.name.replace(/\.(m3u8?|txt)$/i,''),text:await f.text(),epg:$('#epgUrl').value.trim()});e.target.value=''};
+$('#addPaste').onclick=()=>{const t=$('#paste').value.trim();if(!t)return toast('الصق نص القائمة أولاً');
+addSource({id:'s'+Date.now(),name:$('#srcName').value.trim()||'قائمة ملصقة',text:t,epg:$('#epgUrl').value.trim()});$('#paste').value=''};
+$('#demoBtn').onclick=()=>addSource({id:'demo',name:'تجريبية',text:'#EXTM3U\n#EXTINF:-1 group-title="تجريبي",قناة تجريبية (بث فحص)\nhttps://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'});
+$('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({sources:sources,favs:[...favs],history:history},null,2)],{type:'application/json'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ajase-tv-backup.json';a.click()};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+try{const d=JSON.parse(await f.text());sources=d.sources||[];favs=new Set(d.favs||[]);history=d.history||[];
+store.set('sources',sources);store.set('favs',[...favs]);store.set('history',history);renderSources();loadAll();toast('تمت الاستعادة')}
+catch(err){toast('ملف غير صالح')}e.target.value=''};
+$('#clearBtn').onclick=()=>{if(!confirm('حذف كل القوائم والمفضلة؟'))return;
+sources=[];favs=new Set();history=[];channels=[];['sources','favs','history'].forEach(k=>localStorage.removeItem('ajtv_'+k));
+renderSources();renderCats();render();toast('حُذفت البيانات')};
+let webHist=store.get('webHist',[]),webIdx=webHist.length-1,bookmarks=store.get('bookmarks',[]);
+const quickSites=[['بحث','https://www.bing.com/'],['ويكيبيديا','https://ar.wikipedia.org/'],['يوتيوب','yt'],['أخبار','https://www.bing.com/news']];
+$('#quick').innerHTML=quickSites.map(x=>'<button class="chip" data-url="'+x[1]+'">'+x[0]+'</button>').join('');
+$$('#quick .chip').forEach(b=>b.onclick=()=>{if(b.dataset.url==='yt')showYouTube();else goWeb(b.dataset.url)});
+function renderBookmarks(){$('#bookmarks').innerHTML=bookmarks.map((b,i)=>'<button class="chip" data-bm="'+i+'">★ '+esc(b.title||b.url)+'</button>').join('');
+$$('#bookmarks [data-bm]').forEach(el=>el.onclick=()=>goWeb(bookmarks[+el.dataset.bm].url))}
+function extractUrl(v){const m=String(v||'').match(/https?:\/\/[^\s<>"']+|(?:www\.|m\.|music\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)\/[^\s<>"']+/i);
+return m?m[0].replace(/[)\].,،؛]+$/,''):''}
+function normalizeAddr(v){v=String(v||'').trim();if(!v)return '';
+const found=extractUrl(v);if(found)return /^https?:\/\//i.test(found)?found:'https://'+found;
+if(/^[^\s]+\.[^\s]{2,}$/.test(v))return 'https://'+v;
+return 'https://www.bing.com/search?q='+encodeURIComponent(v)}
+let webStarted=false,webCur='';
+function ytId(url){try{const u=new URL(url),h=u.hostname.replace(/^(www\.|m\.|music\.)/,'');let id='';
+if(h==='youtu.be')id=u.pathname.split('/')[1]||'';
+else if(h==='youtube.com'||h==='youtube-nocookie.com'){
+id=u.searchParams.get('v')||'';
+if(!id){const m=u.pathname.match(/^\/(?:shorts|live|embed|v)\/([^\/?#]+)/);if(m)id=m[1]}}
+return /^[A-Za-z0-9_-]{6,}$/.test(id)?id:''}catch(e){return ''}}
+function isYouTube(url){try{const h=new URL(url).hostname.replace(/^(www\.|m\.|music\.)/,'');
+return h==='youtu.be'||h==='youtube.com'||h==='youtube-nocookie.com'}catch(e){return false}}
+function ytEmbed(id){return 'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0'}
+function showYouTube(){webStarted=true;webCur='https://m.youtube.com/';$('#webAddr').value=webCur;const f=$('#web');f.removeAttribute('src');f.removeAttribute('srcdoc');f.style.display='none';$('#webMsg').classList.add('on');$('#webNote').textContent='الصق رابط فيديو يوتيوب وسيشتغل هنا داخل التطبيق.';setTimeout(()=>$('#ytPaste').focus(),50)}
+function showStart(){webStarted=true;webCur='';$('#webAddr').value='';
+const f=$('#web');$('#webMsg').classList.remove('on');f.style.display='block';f.removeAttribute('src');
+f.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui;background:#0b0f17;color:#f2f5fa;text-align:center;padding:44px 22px}h2{font-size:24px;margin:0 0 8px}p{color:#93a1b8;font-size:14px;line-height:1.8}form{display:flex;gap:8px;margin:26px auto 14px;max-width:480px}input{flex:1;min-width:0;font-size:16px;padding:13px 15px;border-radius:13px;border:1px solid #26324a;background:#141b28;color:#fff}button{background:#2f9df4;color:#fff;border:0;border-radius:13px;padding:0 22px;font-size:15px;font-weight:800}a{display:inline-block;margin:6px;padding:10px 18px;border:1px solid #26324a;border-radius:999px;background:#141b28;color:#f2f5fa;text-decoration:none;font-size:14px}</style></head><body><h2>متصفح Ajase TV</h2><p>ابحث هنا وتظهر النتائج داخل التطبيق،<br>أو اكتب عنوان موقع في الشريط بالأعلى.</p><form action="https://www.bing.com/search" method="get"><input name="q" placeholder="ابحث عن أي شيء…" autocomplete="off"><button>بحث</button></form><a href="https://ar.wikipedia.org/">ويكيبيديا العربية</a><a href="https://www.bing.com/">Bing</a></body></html>'}
+function goWeb(url,push){if(!url)return;webStarted=true;webCur=url;
+const f=$('#web');$('#webAddr').value=url;
+const yid=ytId(url);
+if(yid){$('#webMsg').classList.remove('on');f.style.display='block';f.removeAttribute('srcdoc');f.src=ytEmbed(yid);
+$('#webNote').textContent='فيديو يوتيوب يعمل داخل التطبيق. اضغط زر التشغيل في المشغّل.'}
+else if(isYouTube(url)){f.removeAttribute('src');f.removeAttribute('srcdoc');f.style.display='none';$('#webMsg').classList.add('on');
+$('#webNote').textContent='الصق رابط فيديو يوتيوب محدد لتشغيله داخل التطبيق.'}
+else{$('#webMsg').classList.remove('on');f.style.display='block';f.removeAttribute('srcdoc');f.src=url;
+$('#webNote').textContent='جارٍ التحميل داخل التطبيق… إذا بقيت الصفحة بيضاء فالموقع يمنع الفتح داخله، جرّب «بحث».'}
+if(push!==false){webHist=webHist.slice(0,webIdx+1);webHist.push(url);webIdx=webHist.length-1;store.set('webHist',webHist.slice(-50))}}
+$('#web').addEventListener('load',()=>{if(webCur&&!isYouTube(webCur))$('#webNote').textContent='إذا ظهرت صفحة بيضاء فالموقع يمنع الفتح داخل التطبيق، جرّب «بحث».'});
+$('#webCopy').onclick=async()=>{const u=webCur||$('#webAddr').value.trim();if(!u)return toast('افتح صفحة أولاً');try{await navigator.clipboard.writeText(u);toast('نُسخ الرابط، وبقيت داخل التطبيق')}catch(e){toast(u)}};
+$('#ytPlay').onclick=()=>{const v=$('#ytPaste').value.trim();const u=normalizeAddr(v);if(!v||!ytId(u))return toast('الصق رابط فيديو يوتيوب محدد');goWeb(u)};
+$('#ytPaste').addEventListener('keydown',e=>{if(e.key==='Enter')$('#ytPlay').click()});
+$('#ytPaste').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');const u=normalizeAddr(t);if(ytId(u)){e.preventDefault();goWeb(u)}});
+$('#webGo').onclick=()=>goWeb(normalizeAddr($('#webAddr').value));
+$('#webAddr').addEventListener('keydown',e=>{if(e.key==='Enter')$('#webGo').click()});
+$('#webAddr').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');
+if(extractUrl(t)&&isYouTube(normalizeAddr(t))){e.preventDefault();goWeb(normalizeAddr(t))}});
+$('#webBack').onclick=()=>{if(webIdx>0){webIdx--;goWeb(webHist[webIdx],false)}else toast('لا صفحة سابقة')};
+$('#webFwd').onclick=()=>{if(webIdx<webHist.length-1){webIdx++;goWeb(webHist[webIdx],false)}else toast('لا صفحة تالية')};
+$('#webReload').onclick=()=>{if(webCur)goWeb(webCur,false);else showStart()};
+$('#webFav').onclick=()=>{const url=$('#webAddr').value.trim();if(!url)return toast('افتح صفحة أولاً');
+if(bookmarks.some(b=>b.url===url))return toast('محفوظة أصلاً');
+bookmarks.push({title:url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0],url:url});
+store.set('bookmarks',bookmarks);renderBookmarks();toast('حُفظت في المفضلة')};
+renderBookmarks();renderSources();loadAll();
+if(location.hash==='#browser')document.querySelector('nav button[data-page="browser"]').click();
+</script>
+</body>
+</html>
